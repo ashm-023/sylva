@@ -20,6 +20,5 @@ docs/
 .cursor/
 **/*.tif
 **/*.tiff
-**/*.npz
 **/*.h5
 **/*.pkl
