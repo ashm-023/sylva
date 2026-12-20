@@ -222,6 +222,8 @@ The index loads in the background when the server starts (about 30 seconds on a 
 
 ## Project layout
 
+The business side (assumptions, research, financial model, pitch) lives in `venture/`. [AGENTS.md](AGENTS.md) maps the whole repo.
+
 ```
 sylva/
 ├── app/

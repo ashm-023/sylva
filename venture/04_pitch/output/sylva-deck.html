@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sylva pilot deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Sylva pilot deck. One file, no dependencies (fonts fall back
+   to Segoe UI when offline).
+   Three colours: emerald, a light paper, a deep dark green.
+   Slides are light by default; add class "dark" for a dark one.
+   The stage is a fixed 1600x900 canvas scaled to fit the window.
+   ============================================================ */
+:root{
+  --em:#0B8F63; --amber:#C98A1B; --blue:#2F6FB5; --clay:#C9532E; --deep:#0A1F17;
+  --head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Geist','Segoe UI',system-ui,sans-serif;
+  --mono:'Geist Mono',Consolas,'SF Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#06130E;font-family:var(--body);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;overflow:hidden;background:#F3F6F1}
+
+/* ---------- slides ---------- */
+.slide{--bg:#F3F6F1;--fg:#0C1A14;--fg2:#42554C;--fg3:#72857B;--card:#FFFFFF;--line:#D8E3DA;--line2:#E6EDE7;--acc:#06704D;--soft:#DDF1E7;
+  position:absolute;inset:0;padding:58px 88px 86px;display:flex;flex-direction:column;color:var(--fg);
+  background:radial-gradient(circle at 100% 0,#E7F0E9 0 330px,transparent 331px),var(--bg);
+  opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+.slide.dark{--bg:#0A1F17;--fg:#EEF5F0;--fg2:#B5CBBF;--fg3:#7E9A8C;--card:#10291F;--line:#234838;--line2:#183628;--acc:#43C897;--soft:#123A2B;
+  background:radial-gradient(circle at 92% 6%,#0F3325 0 360px,transparent 361px),radial-gradient(circle at 4% 104%,#0D2B20 0 300px,transparent 301px),var(--bg)}
+.slide.active{opacity:1;visibility:visible;transition:opacity .5s ease}
+.slide [data-r]{opacity:0;transform:translateY(16px)}
+.slide.active [data-r]{opacity:1;transform:none;
+  transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);
+  transition-delay:calc(var(--d,0)*75ms + 100ms)}
+.eyebrow{font:500 13px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--fg3);
+  display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.eyebrow::before{content:"";width:10px;height:10px;background:var(--em);border-radius:50%}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.028em}
+h1{font-size:108px;line-height:.96;font-weight:800;letter-spacing:-.035em}
+.callout text{font-family:var(--body)}
+h2{font-size:58px;line-height:1.02;font-weight:700;max-width:1300px}
+h3{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+h1 em,h2 em{font-style:normal;color:var(--acc)}
+.lead{font-size:24px;line-height:1.42;color:var(--fg2);max-width:920px;margin-top:20px}
+.src{font:400 13px/1.5 var(--mono);color:var(--fg3)}
+.cap{font:500 12.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg3)}
+.foot{position:absolute;left:88px;right:88px;bottom:30px;display:flex;justify-content:space-between;align-items:center;
+  font:400 13px var(--mono);color:var(--fg3);letter-spacing:.06em}
+.foot b{font:800 22px var(--head);letter-spacing:-.04em;color:var(--fg);display:flex;align-items:center;gap:7px}
+.foot b::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--em)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 30px}
+.card.ink{background:var(--deep);border-color:var(--deep);color:#EEF5F0;--fg:#EEF5F0;--fg2:#B5CBBF;--fg3:#7E9A8C;--acc:#43C897}
+.card.em{background:var(--em);border-color:var(--em);color:#fff;--fg:#fff;--fg2:#DFF3EA;--fg3:#BFE5D4}
+.big{font:800 110px/1 var(--head);letter-spacing:-.04em}
+.num{font:700 46px/1 var(--head);letter-spacing:-.04em}
+.pill{display:inline-flex;align-items:center;gap:8px;font:500 12.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--fg2)}
+.pill.em{border-color:var(--em);background:var(--em);color:#fff}
+.pill.soft{border-color:transparent;background:var(--soft);color:var(--acc)}
+.row{display:flex;gap:28px}
+.grow1{flex:1}
+ul.clean{list-style:none}
+ul.clean li{position:relative;padding-left:28px;margin:11px 0;font-size:19px;line-height:1.4;color:var(--fg2)}
+ul.clean li::before{content:"";position:absolute;left:2px;top:8px;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--em)}
+ul.clean li b{color:var(--fg);font-weight:600}
+table.fin{border-collapse:collapse;width:100%}
+table.fin th{font:500 12.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);text-align:right;padding:0 0 12px 12px;border-bottom:1.5px solid var(--fg)}
+table.fin th:first-child,table.fin td:first-child{text-align:left;padding-left:0}
+table.fin td{padding:10.5px 0 10.5px 12px;border-bottom:1px solid var(--line);text-align:right;font:500 16px var(--mono);color:var(--fg)}
+table.fin td:first-child{font:400 17.5px var(--body);color:var(--fg2)}
+table.fin tr.tot td{border-top:1.5px solid var(--fg);border-bottom:none;font-weight:600}
+table.fin tr.tot td:first-child{color:var(--fg);font-weight:600}
+table.fin tr.sub td{color:var(--fg3);font-size:14.5px;padding-top:5px;padding-bottom:5px;border-bottom:none}
+table.fin tr.sub td:first-child{padding-left:16px;font-size:15px;color:var(--fg3)}
+
+/* ---------- charts ---------- */
+svg text{font-family:var(--mono)}
+.ax{font-size:13.5px;fill:#72857B}
+.lab{font-size:14.5px;fill:#42554C}
+.val{font-size:16px;fill:#0C1A14;font-weight:600}
+.halo{fill:#0C1A14;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.grid{stroke:#E1E9E3;stroke-width:1}
+.zero{stroke:#0C1A14;stroke-width:1.2}
+.grow{transform-box:fill-box;transform-origin:center bottom;transform:scaleY(0)}
+.grow.neg{transform-origin:center top}
+.slide.active .grow{transform:scaleY(1);transition:transform .8s cubic-bezier(.2,.7,.2,1) calc(var(--i,0)*65ms + .3s)}
+.fade{opacity:0}
+.slide.active .fade{opacity:1;transition:opacity .6s ease calc(var(--i,0)*65ms + .8s)}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.slide.active .draw{stroke-dashoffset:0;transition:stroke-dashoffset 2s cubic-bezier(.3,.6,.2,1) calc(var(--i,0)*150ms + .45s)}
+.legend{display:flex;gap:22px;flex-wrap:wrap;font-size:15px;color:var(--fg2);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.legend i.ln{height:2.5px;width:20px;border-radius:0;vertical-align:4px}
+#tip{position:absolute;z-index:20;pointer-events:none;opacity:0;transition:opacity .12s;max-width:330px;
+  background:#0A1F17;border-radius:12px;padding:11px 14px;font-size:14.5px;line-height:1.45;color:#B5CBBF}
+#tip b{color:#fff;font-weight:600}
+#tip .n{font-family:var(--mono);color:#fff}
+
+/* ---------- controls ---------- */
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.tabs button{all:unset;cursor:pointer;padding:10px 18px;font:500 15px var(--body);color:var(--fg2);border-right:1px solid var(--line)}
+.tabs button:last-child{border-right:none}
+.tabs button[aria-pressed="true"]{background:var(--em);color:#fff}
+.btn{all:unset;cursor:pointer;padding:10px 18px;border-radius:12px;font:600 15px var(--body);background:var(--deep);color:#fff}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.tabs button:focus-visible,.btn:focus-visible,.nav button:focus-visible,.dot:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.ctl{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--fg2)}
+.ctl output{font:500 15px var(--mono);color:var(--fg);min-width:44px}
+input[type=range]{accent-color:var(--em);width:170px}
+input[type=checkbox]{accent-color:var(--em);width:17px;height:17px}
+.kpi{border-top:1px solid var(--line);padding:14px 0 12px}
+.kpi span{display:block;font:500 12.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
+.kpi b{font:700 38px/1 var(--head);letter-spacing:-.04em}
+.kpi small{display:block;font-size:14px;color:var(--fg3);margin-top:5px}
+
+/* ---------- slide-specific ---------- */
+#steps .step{flex:1}
+#steps .n{width:60px;height:60px;border-radius:50%;background:var(--em);color:#fff;display:flex;align-items:center;justify-content:center;font:800 26px var(--head)}
+#steps h3{font-size:36px;margin-top:24px}
+#steps p{font-size:19px;line-height:1.45;color:var(--fg2);margin-top:12px}
+#steps .who{display:inline-block;margin-top:14px;font:500 12px var(--mono);letter-spacing:.1em;color:var(--acc);text-transform:uppercase}
+.chk{display:grid;grid-template-columns:1fr 170px 150px 92px;align-items:center;gap:14px;padding:9.5px 0;border-bottom:1px solid var(--line2);font-size:17.5px}
+.chk span:nth-child(2),.chk span:nth-child(3){font:500 15px var(--mono);text-align:right}
+.chk span:nth-child(2){color:var(--fg3)}
+.chk .ok{font:600 14px var(--body);color:var(--acc);text-align:right}
+.chk i{font:500 11px var(--mono);font-style:normal;letter-spacing:.1em;color:#E5B455;border:1px solid #6D5A2A;border-radius:6px;padding:2px 6px;margin-left:8px;vertical-align:2px}
+.farm dt{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);margin-top:14px}
+.farm dd{font:600 21px var(--head);letter-spacing:-.02em;margin-top:2px}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 13px var(--mono);
+  color:var(--fg3);box-shadow:inset 0 0 0 1.5px var(--line);background:var(--card)}
+.dot.done{background:var(--soft);color:var(--acc);box-shadow:none}
+.dot.on{background:var(--em);color:#fff;box-shadow:none}
+#simMoney li{font-size:17px;margin:8px 0}
+.tile b{display:block;font:700 34px/1 var(--head);letter-spacing:-.04em;margin-top:8px}
+.tile small{display:block;font-size:13.5px;color:var(--fg3);margin-top:6px}
+.sy{opacity:0;transition:opacity .5s ease}
+.sy.on{opacity:1}
+.layer{flex:1;display:grid;grid-template-columns:420px 1fr 250px;align-items:center;gap:40px;padding:0 40px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.layer.l1{background:var(--em);border-color:var(--em);color:#fff;--fg2:#E2F5EC;--fg3:#C4E8D7}
+.layer.l3{background:transparent;border-style:dashed}
+.layer h3{font-size:42px;margin-top:8px}
+.layer p{font-size:19px;line-height:1.45;color:var(--fg2)}
+.layer .met{text-align:right}
+.layer .met b{font:800 72px/1 var(--head);letter-spacing:-.05em;display:block}
+.layer .met span{font:400 13px var(--mono);color:var(--fg3)}
+.bud{display:grid;grid-template-columns:230px 1fr 92px;align-items:center;gap:16px;margin:13px 0;font-size:17.5px}
+.bud div{height:26px;border-radius:7px;background:var(--em)}
+.bud span:last-child{font:600 16px var(--mono);text-align:right}
+
+/* ---------- nav + notes ---------- */
+/* the control pill appears when the mouse moves and hides again after a moment */
+.nav{position:fixed;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-radius:12px;
+  font:400 12px var(--mono);color:#B5CBBF;background:#06130E;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+.nav.show{opacity:1;pointer-events:auto}
+#bar{position:fixed;left:0;bottom:0;height:3px;background:#17A877;transition:width .4s ease;z-index:30}
+.nav button{all:unset;cursor:pointer;padding:4px 9px;border:1px solid #2B5443;border-radius:6px;color:#B5CBBF}
+.nav button:hover{color:#fff;border-color:#7E9A8C}
+.nav .sp{flex:1}
+@media (max-width:760px){.nav .hint{display:none}}
+#notes{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);width:min(900px,92vw);z-index:31;display:none;
+  background:#06130E;border:1px solid #234838;border-radius:14px;padding:16px 20px;font-size:16px;line-height:1.5;color:#B5CBBF}
+#notes.on{display:block}
+#notes b{display:block;font:500 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7E9A8C;margin-bottom:6px}
+
+@media (prefers-reduced-motion:reduce){
+  .slide,.slide.active,.slide.active [data-r],.slide.active .grow,.slide.active .fade,.slide.active .draw,.sy{transition-duration:.01ms!important;transition-delay:0s!important}
+}
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{overflow:visible;height:auto}
+  #stage{position:static;transform:none!important;height:auto;overflow:visible}
+  .slide{position:relative;height:900px;opacity:1!important;visibility:visible!important;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide [data-r],.fade,.sy{opacity:1!important;transform:none!important}
+  .grow{transform:none!important}.draw{stroke-dashoffset:0!important}
+  .nav,#bar,#notes,#tip{display:none!important}
+}
+</style>
+</head>
+<body>
+<main id="stage">
+
+<!-- ================= 1. TITLE ================= -->
+<section class="slide dark" data-title="Sylva">
+  <div class="row" style="flex:1;gap:60px;align-items:stretch">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+      <div class="eyebrow" data-r>Sylva · pilot programme</div>
+      <h1 data-r>Healthy soil<br>that <em>pays</em><br>its own way.</h1>
+      <p class="lead" data-r style="max-width:760px">We find the farms where regenerative farming is the more profitable choice, win them the subsidies to make the switch, and measure the soil improving year after year.</p>
+      <div data-r style="display:flex;gap:10px;margin-top:34px">
+        <span class="pill em">1 · Subsidy consulting</span><span class="pill">2 · Soil node + soil data</span><span class="pill">3 · Farm intelligence</span>
+      </div>
+      <p class="src" data-r style="margin-top:36px;max-width:640px">Pre-product and pre-revenue. Every number in this deck comes from our financial model, not from results. Sources are named on each slide.</p>
+    </div>
+    <div style="width:540px;display:flex;align-items:center" data-r>
+      <svg viewBox="0 0 560 760" width="540" height="733" role="img" aria-label="Cross-section of soil with a Sylva sensor stake, a young tree and roots">
+        <defs><clipPath id="c1"><rect width="560" height="760" rx="28"/></clipPath></defs>
+        <g clip-path="url(#c1)">
+          <rect width="560" height="760" fill="#0E2B20"/>
+          <path d="M0 250 C90 240 180 262 280 250 S470 240 560 252 V760 H0Z" fill="#134030"/>
+          <path d="M0 420 C90 434 180 408 280 422 S470 436 560 418 V760 H0Z" fill="#103628"/>
+          <path d="M0 590 C110 578 210 602 300 590 S480 578 560 592 V760 H0Z" fill="#0D2C21"/>
+          <g fill="#1A4D3A"><ellipse cx="96" cy="500" rx="22" ry="12"/><ellipse cx="452" cy="540" rx="30" ry="14"/><ellipse cx="210" cy="660" rx="38" ry="16"/><ellipse cx="420" cy="690" rx="26" ry="12"/><ellipse cx="330" cy="470" rx="12" ry="7"/></g>
+          <path d="M118 250 V150" stroke="#EEF5F0" stroke-width="6" stroke-linecap="round"/>
+          <g fill="#0B8F63"><circle cx="118" cy="118" r="52"/><circle cx="82" cy="146" r="34"/><circle cx="156" cy="142" r="36"/></g>
+          <g fill="#17A877"><circle cx="104" cy="104" r="26"/><circle cx="146" cy="126" r="18"/></g>
+          <g stroke="#17A877" stroke-width="3.2" stroke-linecap="round" fill="none">
+            <path d="M398 250 q-6 -22 -14 -30M402 250 q0 -26 4 -36M406 250 q8 -18 16 -24"/>
+            <path d="M462 250 q-6 -18 -12 -24M466 250 q2 -22 6 -30M470 250 q8 -14 14 -18"/>
+            <path d="M510 252 q-4 -16 -10 -20M514 252 q2 -18 6 -24"/>
+            <path d="M206 252 q-5 -16 -11 -20M210 252 q1 -20 5 -26"/>
+          </g>
+          <g stroke="#EEF5F0" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8">
+            <path class="draw" pathLength="1" style="--i:0" d="M118 252 C116 320 96 380 70 470 S40 610 58 700"/>
+            <path class="draw" pathLength="1" style="--i:1" d="M118 252 C128 330 160 390 176 470 S196 600 170 690"/>
+            <path class="draw" pathLength="1" style="--i:2" d="M112 300 C80 330 50 350 22 362"/>
+            <path class="draw" pathLength="1" style="--i:3" d="M126 330 C160 352 196 362 222 398"/>
+            <path class="draw" pathLength="1" style="--i:4" d="M84 430 C60 470 30 490 12 530"/>
+            <path class="draw" pathLength="1" style="--i:5" d="M172 450 C200 490 226 520 232 580"/>
+            <path class="draw" pathLength="1" style="--i:3" d="M402 252 C400 300 388 340 380 400"/>
+            <path class="draw" pathLength="1" style="--i:4" d="M466 252 C470 310 486 350 480 430"/>
+            <path class="draw" pathLength="1" style="--i:5" d="M512 254 C516 300 530 330 540 380"/>
+          </g>
+          <path d="M318 96 V60" stroke="#EEF5F0" stroke-width="2.5" stroke-linecap="round"/><circle cx="318" cy="56" r="4" fill="#EEF5F0"/>
+          <g fill="none" stroke="#EEF5F0" stroke-width="1.6" stroke-linecap="round">
+            <path class="fade" style="--i:6" d="M332 44 a18 18 0 0 1 0 26"/><path class="fade" style="--i:9" d="M342 34 a32 32 0 0 1 0 46"/><path class="fade" style="--i:12" d="M352 24 a46 46 0 0 1 0 66"/>
+          </g>
+          <path d="M252 96 H330 L322 78 H260Z" fill="#06130E" stroke="#43C897" stroke-width="1.2"/>
+          <rect x="256" y="96" width="70" height="72" rx="12" fill="#F3F6F1"/>
+          <rect x="264" y="140" width="54" height="3" rx="1.5" fill="#B9C9BE"/><rect x="264" y="148" width="54" height="3" rx="1.5" fill="#B9C9BE"/>
+          <circle cx="291" cy="118" r="7" fill="#0B8F63"/>
+          <rect x="280" y="168" width="22" height="372" rx="3" fill="#F3F6F1"/>
+          <path d="M280 540 H302 L291 566Z" fill="#F3F6F1"/>
+          <g stroke="#0B8F63" stroke-width="2.2"><path d="M284 326H298M284 334H298M284 342H298M284 350H298"/><path d="M284 486H298M284 494H298M284 502H298M284 510H298"/></g>
+          <circle cx="291" cy="420" r="3.2" fill="#0B8F63"/><circle cx="291" cy="432" r="3.2" fill="#0B8F63"/>
+          <g font-size="13" fill="#B5CBBF"><path d="M308 338H320M308 498H320" stroke="#7E9A8C"/><text x="326" y="342">10 cm</text><text x="326" y="502">30 cm</text></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. PROBLEM ================= -->
+<section class="slide" data-title="The problem">
+  <div class="eyebrow" data-r>The problem</div>
+  <h2 data-r>Soil is wearing out. Fixing it costs the farmer <em>first</em>.</h2>
+  <div class="row" style="margin-top:56px;gap:44px">
+    <div class="grow1" data-r><div class="big">60–70%</div><p class="lead" style="font-size:23px;margin-top:16px">of soils in the EU are in an unhealthy state.</p><p class="src" style="margin-top:10px">European Commission</p></div>
+    <div class="grow1" data-r><div class="big">€50bn+</div><p class="lead" style="font-size:23px;margin-top:16px">is what that degradation costs the EU every year.</p><p class="src" style="margin-top:10px">European Commission</p></div>
+    <div class="grow1" data-r><div class="big">3 years</div><p class="lead" style="font-size:23px;margin-top:16px">of lower income is the usual price of switching to regenerative practice: about $11.50 to $39 an acre.</p><p class="src" style="margin-top:10px">OP2B / BCG, 2023</p></div>
+  </div>
+  <div class="card ink" data-r style="margin-top:auto;display:flex;align-items:center;gap:44px;padding:26px 36px">
+    <svg viewBox="0 0 420 110" width="500" height="131" style="flex:none" role="img" aria-label="Farm income dips for three years after switching, then rises above where it started">
+      <line x1="0" y1="52" x2="420" y2="52" stroke="#7E9A8C" stroke-dasharray="3 5"/>
+      <path d="M40 52 C70 60 80 94 130 94 S190 70 222 52Z" fill="#C9532E" opacity=".55"/>
+      <path class="draw" pathLength="1" d="M4 52 C60 52 70 96 130 94 S210 60 260 44 S360 16 416 12" fill="none" stroke="#43C897" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="92" y="80" font-size="13" fill="#fff">the gap</text><text x="4" y="42" font-size="13" fill="#B5CBBF">income today</text>
+    </svg>
+    <p style="font-size:24px;line-height:1.42">The practices pay back after three to five years. Most farmers cannot carry the gap in between. Public subsidy exists to cover exactly that gap, but only for farmers who can plan for it and apply for it.</p>
+  </div>
+  <p class="src" data-r style="margin-top:12px">Payback after 3–5 years: WBCSD, "Closing the Gap" (Europe).</p>
+</section>
+
+<!-- ================= 3. WHY NOW ================= -->
+<section class="slide" data-title="Why now">
+  <div class="eyebrow" data-r>Why now</div>
+  <h2 data-r>Three things changed at once.</h2>
+  <div class="row" style="margin-top:38px;align-items:stretch">
+    <div class="card grow1" data-r style="display:flex;flex-direction:column">
+      <span class="pill soft" style="align-self:flex-start">01 · Public money</span>
+      <div class="big" style="font-size:80px;margin-top:24px">€387bn</div>
+      <p style="font-size:19px;color:var(--fg2);margin-top:8px">EU farm budget, 2021–27</p>
+      <ul class="clean" style="margin-top:16px"><li>At least a quarter of direct payments is reserved for eco-schemes.</li><li>Spain pays €41–271 per hectare a year in 2026. England pays £248 per hectare for agroforestry.</li></ul>
+      <p class="src" style="margin-top:auto;padding-top:14px">European Commission; FEGA 2026 (revised Nov 2026); Defra, Feb 2026</p>
+    </div>
+    <div class="card grow1" data-r style="display:flex;flex-direction:column">
+      <span class="pill soft" style="align-self:flex-start">02 · Law</span>
+      <div class="big" style="font-size:80px;margin-top:24px">Dec 2025</div>
+      <p style="font-size:19px;color:var(--fg2);margin-top:8px">EU Soil Monitoring Law in force</p>
+      <ul class="clean" style="margin-top:16px"><li>Every member state must now measure soil health, with national rules due by December 2028.</li><li>It puts no duties on farmers yet. It does make measured soil the norm.</li></ul>
+      <p class="src" style="margin-top:auto;padding-top:14px">Directive (EU) 2025/2360</p>
+    </div>
+    <div class="card grow1" data-r style="display:flex;flex-direction:column">
+      <span class="pill soft" style="align-self:flex-start">03 · Buyers</span>
+      <div class="big" style="font-size:80px;margin-top:24px">€20–100</div>
+      <p style="font-size:19px;color:var(--fg2);margin-top:8px">per hectare a year, paid to farmers by soil-carbon programmes</p>
+      <ul class="clean" style="margin-top:16px"><li>Nestlé wants half its key ingredients from regenerative farms by 2030.</li><li>One programme, Soil Capital, has already paid farmers over £17m.</li></ul>
+      <p class="src" style="margin-top:auto;padding-top:14px">Agreena via WBCSD; Nestlé; Soil Capital</p>
+    </div>
+  </div>
+  <p data-r style="margin-top:auto;font:700 36px/1.15 var(--head);letter-spacing:-.03em;max-width:1300px">Subsidy pays for the switch. The law makes measuring soil normal. Buyers pay for the proof.</p>
+</section>
+
+<!-- ================= 4. HOW IT WORKS ================= -->
+<section class="slide" data-title="How it works">
+  <div class="eyebrow" data-r>How it works</div>
+  <h2 data-r>Screening comes first. Then four steps on every farm that passes.</h2>
+  <div style="position:relative;margin-top:54px">
+    <svg width="1424" height="6" style="position:absolute;left:0;top:28px" aria-hidden="true"><line class="draw" pathLength="1" x1="30" y1="3" x2="1394" y2="3" stroke="#0B8F63" stroke-width="2.5"/></svg>
+    <div class="row" style="gap:22px;position:relative" id="steps"></div>
+  </div>
+  <div class="row" data-r style="margin-top:auto;gap:20px;align-items:stretch">
+    <div class="card ink" style="flex:1;padding:24px 30px"><p style="font:700 30px/1.15 var(--head);letter-spacing:-.03em">No viable plan, no fee.</p><p style="font-size:18px;color:var(--fg2);margin-top:8px;line-height:1.45">If the ten-year numbers say the farm is better off as it is, we say so and stop. We only earn when the subsidy is paid.</p></div>
+    <div class="card" style="flex:1;padding:24px 30px"><p style="font:700 30px/1.15 var(--head);letter-spacing:-.03em">The rules get reviewed.</p><p style="font-size:18px;color:var(--fg2);margin-top:8px;line-height:1.45">Our screening rules start as a draft. During the pilot an agricultural academic critiques them, and real farm data tightens them.</p></div>
+  </div>
+</section>
+
+<!-- ================= 5. SCREENING ENGINE ================= -->
+<section class="slide" data-title="The screening engine">
+  <div class="eyebrow" data-r>Step 1 · The screening engine</div>
+  <h2 data-r>We only sign farms where the switch <em>pays</em>.</h2>
+  <div class="row" style="margin-top:26px;gap:52px;flex:1">
+    <div style="width:800px" data-r>
+      <p style="font-size:17px;color:var(--fg2);margin-bottom:8px"><b style="color:var(--fg);font-weight:600">Farmer's 10-year gain per hectare</b> (net present value, Spanish costs), by farm size and subsidy rate</p>
+      <svg id="heat" viewBox="0 0 800 510" width="800" height="510" role="img" aria-label="Heat map: farmer net present value per hectare by farm size and subsidy rate. Gains grow with the subsidy rate; small farms on low rates lose."></svg>
+    </div>
+    <div class="grow1" style="display:flex;flex-direction:column">
+      <div data-r>
+        <p class="cap" style="margin-bottom:6px">Three filters, in order</p>
+        <ul class="clean">
+          <li><b>Desk screen.</b> Public data only: size, subsidy on offer, land tenure, rainfall, soil, slope. Minutes per farm, no visit.</li>
+          <li><b>Financial screen.</b> The ten-year model must be positive on subsidy alone and pay back within seven years.</li>
+          <li><b>Field check.</b> Soil cores and the farm's own records confirm the inputs.</li>
+        </ul>
+      </div>
+      <div data-r style="margin-top:auto">
+        <table class="fin" id="verdict"><thead><tr><th>Typical farm</th><th>10-yr gain</th><th>Pays back</th><th>Screen</th></tr></thead><tbody></tbody></table>
+        <p class="src" style="margin-top:12px">Sylva model, "Farmer view" sheet. US and Canadian payments are short contracts (5 and 3 years in our model), not yearly entitlements, so neither passes. They are not in our plan yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. SIMULATION: SCREENING ================= -->
+<section class="slide dark" data-title="Simulation: screening one farm">
+  <div class="eyebrow" data-r>Simulation · part 1 of 2</div>
+  <h2 data-r>One example farm goes through the engine.</h2>
+  <div class="row" style="margin-top:30px;gap:40px;flex:1">
+    <div class="card farm" data-r style="width:400px;display:flex;flex-direction:column">
+      <span class="pill" style="align-self:flex-start">Simulated farm, not a real one</span>
+      <dl style="margin-top:6px">
+        <dt>Where</dt><dd>Jaén, Andalusia, Spain</dd>
+        <dt>Size</dt><dd>50 hectares, owner-occupied</dd>
+        <dt>Farming today</dt><dd>Rainfed olive grove on an 8% slope, €300 margin per hectare</dd>
+        <dt>Rain and soil</dt><dd>550 mm a year · 1.2% organic matter</dd>
+        <dt>Subsidy on offer</dt><dd>€111 per hectare a year</dd>
+      </dl>
+      <p class="src" style="margin-top:auto;padding-top:12px">Size, margin and subsidy are the model's typical Spanish farm. Rain, soil and slope values are illustrative.</p>
+    </div>
+    <div class="grow1" style="display:flex;flex-direction:column">
+      <div class="chk" data-r style="border-bottom-color:var(--fg3)"><span class="cap">Desk screen · public data, no visit</span><span class="cap" style="text-align:right">Rule</span><span class="cap" style="text-align:right">This farm</span><span></span></div>
+      <div id="chkDesk"></div>
+      <div class="chk" data-r style="border-bottom-color:var(--fg3);margin-top:14px"><span class="cap">Financial screen · the ten-year model</span><span></span><span></span><span></span></div>
+      <div id="chkFin"></div>
+      <div class="row" data-r style="margin-top:auto;gap:16px;align-items:center">
+        <div class="card em" style="padding:16px 26px"><span class="cap" style="color:#DFF3EA">Verdict</span><p style="font:800 34px/1 var(--head);letter-spacing:-.04em;margin-top:6px">Sign this farm</p></div>
+        <p class="src" style="max-width:560px">Rules marked DRAFT are our starting guesses for the agronomy. An agricultural academic reviews them during the pilot. The financial rules come straight from the model.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. SIMULATION: TEN YEARS ================= -->
+<section class="slide" id="sim" data-title="Simulation: one farm, ten years">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div><div class="eyebrow" data-r>Simulation · part 2 of 2</div>
+    <h2 data-r>The same farm, from first visit to year 10.</h2></div>
+    <div data-r style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="btn ghost" id="simPrev">← Back</button><button class="btn" id="simNext">Next step →</button></div>
+  </div>
+  <div class="dots" id="simDots" data-r style="margin-top:22px"></div>
+  <div class="row" style="margin-top:20px;gap:36px;flex:1">
+    <div class="card" data-r style="width:500px;display:flex;flex-direction:column;padding:28px 32px">
+      <span class="pill soft" id="simWhen" style="align-self:flex-start"></span>
+      <h3 id="simTitle" style="font-size:38px;margin-top:16px"></h3>
+      <p id="simText" style="font-size:19px;line-height:1.45;color:var(--fg2);margin-top:12px"></p>
+      <p class="cap" style="margin-top:auto;padding-top:16px">Money at this step</p>
+      <ul class="clean" id="simMoney" style="margin-top:4px"></ul>
+    </div>
+    <div class="grow1" data-r style="display:flex;flex-direction:column">
+      <div class="legend"><span><i style="background:var(--em)"></i>Farmer's extra cash that year</span><span><i style="background:var(--clay)"></i>Shortfall that year</span><span><i class="ln" style="background:#0C1A14"></i>Farmer's running total</span></div>
+      <svg id="simChart" viewBox="0 0 900 380" width="900" height="380" role="img" aria-label="The example farmer's yearly extra cash and running total, revealed step by step"></svg>
+      <div class="row" style="gap:14px;margin-top:auto">
+        <div class="card tile grow1" style="padding:16px 20px"><span class="cap">Farmer, running total</span><b id="tF"></b><small>versus carrying on as today</small></div>
+        <div class="card tile grow1" style="padding:16px 20px"><span class="cap">Sylva has earned</span><b id="tS"></b><small id="tS2"></small></div>
+        <div class="card tile grow1" style="padding:16px 20px"><span class="cap">Public money in</span><b id="tP"></b><small>subsidy + tree grant</small></div>
+      </div>
+    </div>
+  </div>
+  <p class="src" data-r style="margin-top:10px">A simulation on the model's typical Spanish farm, a sloped olive grove ("Sample farm" sheet). Harvests, tree income and soil changes are assumptions, not observations.</p>
+</section>
+
+<!-- ================= 8. OTHER FARMS ================= -->
+<section class="slide" data-title="Test it on other farms">
+  <div class="eyebrow" data-r>Stress test</div>
+  <h2 data-r>Same model, other farms. Try to break it.</h2>
+  <div data-r style="display:flex;align-items:center;gap:30px;margin-top:24px;flex-wrap:wrap">
+    <div class="tabs" role="group" aria-label="Region" id="regTabs"></div>
+    <label class="ctl">Government subsidy cut <input type="range" id="cut" min="0" max="40" step="5" value="0"><output id="cutOut">0%</output></label>
+    <label class="ctl"><input type="checkbox" id="enroll"> Add soil-data income (40% of the farm, from year 3)</label>
+  </div>
+  <div class="row" style="margin-top:16px;gap:44px;flex:1">
+    <div style="width:940px" data-r>
+      <div class="legend" style="margin-bottom:4px"><span><i style="background:var(--em)"></i>Extra cash that year</span><span><i style="background:var(--clay)"></i>Shortfall that year</span><span><i class="ln" style="background:#0C1A14"></i>Running total</span></div>
+      <svg id="farmChart" viewBox="0 0 940 440" width="940" height="440" role="img" aria-label="Farmer extra cash per year and running total over ten years"></svg>
+    </div>
+    <div class="grow1" data-r>
+      <div class="kpi"><span>Year 1 cash needed</span><b id="k1"></b><small>trees, plan, nodes, first-year dip</small></div>
+      <div class="kpi"><span>Pays back in</span><b id="k2"></b></div>
+      <div class="kpi"><span>10-year gain</span><b id="k3"></b><small id="k3s"></small></div>
+      <div class="kpi" style="border-bottom:1px solid var(--line)"><span>Sylva screen</span><b id="k4" style="font-size:30px"></b><small id="k4s"></small></div>
+    </div>
+  </div>
+  <p class="src" data-r>Versus carrying on as today. Typical farm per region; 10% of land in trees (carob and hedgerows in the Spanish olive grove). Sylva model, "Farmer view" sheet. All inputs are assumptions until pilot data replaces them.</p>
+</section>
+
+<!-- ================= 9. THREE LAYERS ================= -->
+<section class="slide dark" data-title="Three layers of income">
+  <div class="eyebrow" data-r>The business</div>
+  <h2 data-r>Three layers of income, built in order.</h2>
+  <div style="margin-top:34px;flex:1;display:flex;flex-direction:column;gap:14px">
+    <div data-r class="layer l1">
+      <div><span class="cap" style="color:#DFF3EA">Layer 1 · from day one</span><h3>Subsidy consulting</h3></div>
+      <p>We build the ten-year plan, file the application and take 10–15% of the subsidy each year it is paid. All in, we never take more than 20% of what the farmer receives. On a Spanish farm: €929 a year at a 73% margin.</p>
+      <div class="met"><b>79%</b><span>of year-5 revenue</span></div>
+    </div>
+    <div data-r class="layer">
+      <div><span class="cap">Layer 2 · nodes year 1, data year 3</span><h3>Soil node + soil data</h3></div>
+      <p>A $75 sensor in every field zone proves the soil is improving. That record keeps the subsidy safe and is sold to food and carbon buyers.</p>
+      <div class="met"><b>21%</b><span>of year-5 revenue</span></div>
+    </div>
+    <div data-r class="layer l3">
+      <div><span class="cap">Layer 3 · later</span><h3>Farm intelligence</h3></div>
+      <p>For larger farms: a personal dashboard, automation, and answers drawn from the farm's own data.</p>
+      <div class="met"><b style="font-size:30px;letter-spacing:-.03em;color:var(--fg2)">Not counted</b><span>in any number here</span></div>
+    </div>
+  </div>
+  <p class="src" data-r style="margin-top:14px">Shares from the five-year model, "Rollout" sheet. Each layer uses the trust and the data the layer above it created.</p>
+</section>
+
+<!-- ================= 10. SOIL NODE ================= -->
+<section class="slide" data-title="Layer 2: the soil node">
+  <div class="row" style="flex:1;gap:50px">
+    <div style="width:640px;display:flex;align-items:center" data-r>
+      <svg viewBox="0 0 640 760" width="624" height="740" role="img" aria-label="Diagram of the Sylva soil node: solar cap above ground, sensor stake below with moisture sensing at 10 and 30 centimetres, salinity electrodes and a temperature sensor at the tip">
+        <defs><clipPath id="c2"><rect y="40" width="640" height="720" rx="28"/></clipPath></defs>
+        <g clip-path="url(#c2)">
+          <rect y="40" width="640" height="720" fill="#FFFFFF"/>
+          <path d="M0 262 C120 252 230 272 330 262 S520 252 640 264 V760 H0Z" fill="#DCE9DF"/>
+          <path d="M0 470 C130 482 250 458 350 470 S540 484 640 468 V760 H0Z" fill="#CBDDD0"/>
+          <path d="M0 640 C140 630 260 650 360 640 S550 630 640 642 V760 H0Z" fill="#BAD0C1"/>
+        </g>
+        <path d="M262 112 V62" stroke="#0C1A14" stroke-width="3" stroke-linecap="round"/><circle cx="262" cy="56" r="5" fill="#0C1A14"/>
+        <g fill="none" stroke="#0B8F63" stroke-width="2.2" stroke-linecap="round"><path class="fade" style="--i:4" d="M278 42 a20 20 0 0 1 0 28"/><path class="fade" style="--i:7" d="M290 30 a36 36 0 0 1 0 52"/></g>
+        <path d="M150 112 H290 L278 86 H162Z" fill="#0A1F17"/>
+        <path d="M185 86 L179 112M208 86 L206 112M232 86 L234 112M255 86 L261 112M156 99H284" stroke="#2B5443" stroke-width="1"/>
+        <rect x="158" y="112" width="124" height="112" rx="16" fill="#FFFFFF" stroke="#0C1A14" stroke-width="2"/>
+        <g fill="#C3D2C8"><rect x="174" y="180" width="92" height="4" rx="2"/><rect x="174" y="191" width="92" height="4" rx="2"/><rect x="174" y="202" width="92" height="4" rx="2"/></g>
+        <circle cx="220" cy="146" r="12" fill="#0B8F63"/>
+        <rect x="202" y="224" width="36" height="330" rx="4" fill="#0A1F17"/>
+        <path d="M202 554 H238 L220 592Z" fill="#0A1F17"/>
+        <g stroke="#43C897" stroke-width="2.4"><path d="M209 334H231M209 343H231M209 352H231M209 361H231M209 370H231"/><path d="M209 512H231M209 521H231M209 530H231M209 539H231M209 548H231"/></g>
+        <circle cx="213" cy="440" r="4.5" fill="#43C897"/><circle cx="227" cy="440" r="4.5" fill="#43C897"/>
+        <circle cx="220" cy="574" r="4.5" fill="#FFFFFF"/>
+        <g stroke="#72857B" stroke-width="1.2"><path d="M120 262V550M112 262H128M112 352H128M112 530H128"/></g>
+        <g font-size="14" fill="#42554C" text-anchor="end"><text x="104" y="267">surface</text><text x="104" y="357">10 cm</text><text x="104" y="535">30 cm</text></g>
+        <g stroke="#72857B" stroke-width="1" fill="none"><path d="M292 98H352M284 150H352M284 196H352M240 352H352M240 440H352M240 530H352M240 574H352"/></g>
+        <g class="callout" font-size="16" fill="#0C1A14" font-weight="500">
+          <text x="362" y="96">Solar panel + LiFePO4 battery</text><text x="362" y="115" font-size="13.5" fill="#72857B" font-weight="400">no battery swaps</text>
+          <text x="362" y="148">ESP32-C3 + LoRa radio</text><text x="362" y="167" font-size="13.5" fill="#72857B" font-weight="400">reaches the farmhouse hub</text>
+          <text x="362" y="201">Air temperature + humidity</text>
+          <text x="362" y="357">Soil moisture, 10 cm</text>
+          <text x="362" y="445">Salinity (EC)</text>
+          <text x="362" y="535">Soil moisture, 30 cm</text>
+          <text x="362" y="579">Soil temperature</text>
+        </g>
+      </svg>
+    </div>
+    <div class="grow1" style="display:flex;flex-direction:column;justify-content:center">
+      <div class="eyebrow" data-r>Layer 2 · The product</div>
+      <h2 data-r>The Sylva soil node.</h2>
+      <p class="lead" data-r style="font-size:21px">A stake the farmer pushes into each field zone. It reads the soil every 30 minutes, stores weeks of data offline and sends it to a hub in the farmhouse.</p>
+      <div class="row" data-r style="margin-top:24px;gap:14px">
+        <div class="card em" style="padding:18px 24px"><b class="num" style="font-size:54px">$75</b><div class="src" style="margin-top:6px">per node</div></div>
+        <div class="card" style="padding:18px 24px"><b class="num" style="font-size:54px">$349</b><div class="src" style="margin-top:6px">farm kit: 4 nodes + hub</div></div>
+        <div class="card" style="padding:18px 24px"><b class="num" style="font-size:54px">€24</b><div class="src" style="margin-top:6px">per node a year, monitoring</div></div>
+      </div>
+      <p class="cap" data-r style="margin-top:26px">What we changed from the prototype</p>
+      <ul class="clean" data-r>
+        <li><b>The circuit board is the probe.</b> Moisture is sensed by copper traces at two depths, so there are fewer parts to buy and seal.</li>
+        <li><b>Long-range radio.</b> Fields have no Wi-Fi; LoRa carries the data to one hub per farm.</li>
+        <li><b>A tougher battery</b> (LiFePO4) for summer heat and winter frost.</li>
+      </ul>
+      <p class="src" data-r style="margin-top:12px">What it does not do: measure soil carbon. That comes from the yearly lab samples.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 11. MANUFACTURING ================= -->
+<section class="slide" data-title="Manufacturing cost">
+  <div class="eyebrow" data-r>Layer 2 · What the node costs to make</div>
+  <h2 data-r>$47 to build today. $27 at a thousand. $19 at ten thousand.</h2>
+  <div class="row" style="margin-top:24px;gap:50px;flex:1">
+    <div style="width:600px" data-r>
+      <div class="legend" style="margin-bottom:6px"><span><i style="background:var(--em)"></i>Components</span><span><i style="background:var(--amber)"></i>Assembly + enclosure</span><span><i style="background:var(--blue)"></i>Packaging, freight, reserve</span></div>
+      <svg id="mfg" viewBox="0 0 600 450" width="600" height="450" role="img" aria-label="Landed cost per node at three volumes against the 75 dollar price"></svg>
+    </div>
+    <div class="grow1" data-r>
+      <table class="fin">
+        <thead><tr><th>Landed cost per node, USD</th><th>100</th><th>1,000</th><th>10,000</th></tr></thead>
+        <tbody>
+          <tr><td>Radio + processor</td><td>7.50</td><td>5.70</td><td>4.45</td></tr>
+          <tr><td>Sensors (moisture ×2, temperature, air, salinity)</td><td>7.90</td><td>3.10</td><td>2.35</td></tr>
+          <tr><td>Battery, solar, charging</td><td>7.00</td><td>4.20</td><td>3.20</td></tr>
+          <tr><td>Circuit board + small parts</td><td>4.50</td><td>2.90</td><td>2.05</td></tr>
+          <tr><td>Assembly, enclosure, sealing, test</td><td>14.00</td><td>6.90</td><td>4.30</td></tr>
+          <tr><td>Packaging, freight, import duty</td><td>3.50</td><td>2.50</td><td>1.70</td></tr>
+          <tr><td>Scrap + warranty reserve (5%)</td><td>2.22</td><td>1.27</td><td>0.90</td></tr>
+          <tr class="tot"><td>Total (normal estimate)</td><td>46.62</td><td>26.57</td><td>18.95</td></tr>
+          <tr class="sub"><td>Low to high range</td><td>40–58</td><td>23–33</td><td>16–24</td></tr>
+          <tr class="sub"><td>Margin at $75</td><td>38%</td><td>65%</td><td>75%</td></tr>
+        </tbody>
+      </table>
+      <div class="row" style="margin-top:16px;gap:14px">
+        <div class="card ink" style="padding:14px 20px;flex:1"><b class="num" style="font-size:34px">$18,500</b><div class="src" style="margin-top:6px">one-off before the first run: mold $6,000, certification $8,000, board design $3,000, test jig $1,500</div></div>
+        <div class="card" style="padding:14px 20px;flex:1"><b class="num" style="font-size:34px">$22 → $10</b><div class="src" style="margin-top:6px">farm hub cost, sold at $49. One per farm, indoors, on mains power.</div></div>
+      </div>
+      <p class="src" style="margin-top:10px">Part prices: LCSC list prices, Nov 2026 (ESP32-C3 module about $2.20, LoRa module about $3.50 at 1,000). Assembly, freight and certification are estimates, not quotes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 12. SOIL DATA ================= -->
+<section class="slide" data-title="Layer 2: soil data">
+  <div class="eyebrow" data-r>Layer 2 · Soil data</div>
+  <h2 data-r>The soil record is worth money to other people.</h2>
+  <div class="row" style="margin-top:32px;gap:40px;flex:1">
+    <div style="width:540px;display:flex;flex-direction:column;gap:12px" data-r>
+      <p class="cap">Three sources, one evidence pack</p>
+      <div class="card" style="flex:1;padding:20px 26px;border-left:6px solid var(--em)"><b style="font:700 24px var(--head);letter-spacing:-.02em">Soil nodes</b><span class="src" style="float:right">every 30 min</span><p style="font-size:18.5px;line-height:1.4;color:var(--fg2);margin-top:8px">Moisture, temperature, salinity. Shows the soil holding more water as it recovers.</p></div>
+      <div class="card" style="flex:1;padding:20px 26px;border-left:6px solid var(--amber)"><b style="font:700 24px var(--head);letter-spacing:-.02em">Lab samples</b><span class="src" style="float:right">once a year</span><p style="font-size:18.5px;line-height:1.4;color:var(--fg2);margin-top:8px">Five fixed points per farm. Organic carbon and nutrients, measured properly.</p></div>
+      <div class="card" style="flex:1;padding:20px 26px;border-left:6px solid var(--blue)"><b style="font:700 24px var(--head);letter-spacing:-.02em">Satellite images</b><span class="src" style="float:right">free, weekly</span><p style="font-size:18.5px;line-height:1.4;color:var(--fg2);margin-top:8px">Ground cover and crop growth across every field.</p></div>
+      <p class="src" style="margin-top:6px">Honest limit: a $75 sensor cannot measure carbon. The lab samples do that. Buyers pay only after about two years of evidence, so this income starts in year 3.</p>
+    </div>
+    <div class="grow1" style="display:flex;flex-direction:column;gap:14px" data-r>
+      <div class="row" style="gap:14px">
+        <div class="card grow1"><span class="pill soft">Buyer 1</span><h3 style="margin-top:14px">Food companies</h3><p style="font-size:17.5px;color:var(--fg2);margin-top:8px;line-height:1.45">They have promised regenerative supply chains and must prove it. They pay per hectare for verified results: ADM pays up to $40 an acre.</p></div>
+        <div class="card grow1"><span class="pill soft">Buyer 2</span><h3 style="margin-top:14px">Carbon projects</h3><p style="font-size:17.5px;color:var(--fg2);margin-top:8px;line-height:1.45">Soil-carbon credits sell for about €20–55 a tonne. Projects need trusted field measurements to issue them.</p></div>
+      </div>
+      <div class="card ink" style="padding:28px 30px;flex:1;display:flex;flex-direction:column;justify-content:center">
+        <p class="cap">What we modelled, per enrolled hectare per year</p>
+        <div style="display:flex;height:58px;margin-top:16px;gap:3px;font:600 17px var(--mono)">
+          <div style="flex:75;background:#EEF5F0;color:#0C1A14;border-radius:12px 0 0 12px;display:flex;align-items:center;padding-left:18px">Farmer keeps €22.50</div>
+          <div style="flex:25;background:var(--em);color:#fff;border-radius:0 12px 12px 0;display:flex;align-items:center;padding-left:14px">Sylva €7.50</div>
+        </div>
+        <div class="row" style="margin-top:26px;gap:44px">
+          <div><b class="num">€30</b><div class="src" style="margin-top:6px">paid by the buyer</div></div>
+          <div><b class="num">15% → 40%</b><div class="src" style="margin-top:6px">of hectares enrolled, years 3–5</div></div>
+          <div><b class="num">€393k</b><div class="src" style="margin-top:6px">Sylva's share in year 5</div></div>
+        </div>
+      </div>
+      <p class="src">Benchmarks: Agreena €20–100/ha/yr (WBCSD); ADM $3–40/acre; credit prices from Senken. Our €30 and the 25% share are assumptions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 13. FIVE-YEAR MODEL ================= -->
+<section class="slide" data-title="Five-year model">
+  <div class="eyebrow" data-r>The five-year model</div>
+  <h2 data-r>Break-even in year 3. €4.2M revenue by year 5.</h2>
+  <div class="row" style="margin-top:20px;gap:50px;flex:1">
+    <div style="width:900px" data-r>
+      <div class="legend" style="margin-bottom:2px"><span style="color:var(--fg);font-weight:600">Revenue, €</span><span><i style="background:var(--em)"></i>Consulting</span><span><i style="background:var(--amber)"></i>Node + monitoring</span><span><i style="background:var(--blue)"></i>Soil data</span></div>
+      <svg id="rev" viewBox="0 0 900 330" width="900" height="330" role="img" aria-label="Revenue by layer, years 1 to 5"></svg>
+      <div class="legend" style="margin:6px 0 0"><span style="color:var(--fg);font-weight:600">Operating profit (EBITDA), €</span></div>
+      <svg id="ebitda" viewBox="0 0 900 190" width="900" height="190" role="img" aria-label="Operating profit, years 1 to 5"></svg>
+    </div>
+    <div class="grow1" data-r>
+      <div class="kpi"><span>Farms, year 5</span><b>1,800</b><small>Spain 1,000 · England 800</small></div>
+      <div class="kpi"><span>Gross margin, year 5</span><b>74%</b></div>
+      <div class="kpi"><span>Operating profit, year 5</span><b>€1.58M</b><small>38% of revenue</small></div>
+      <div class="kpi"><span>Year 1: the pilot</span><b>€31k</b><small>10 farms, founders unpaid</small></div>
+      <div class="kpi" style="border-bottom:1px solid var(--line)"><span>Cash needed to reach break-even</span><b>€112k</b><small>the pilot plus year 2, net of fees earned</small></div>
+    </div>
+  </div>
+  <p class="src" data-r>A model, not a forecast. Base case: Spain and England only, no US or Canada, no farms leaving. Farm counts and team costs are our assumptions. Full workings: Sylva_Financial_Model_v2.xlsx.</p>
+</section>
+
+<!-- ================= 14. IMPACT ================= -->
+<section class="slide dark" data-title="Impact">
+  <div class="eyebrow" data-r>Why it matters</div>
+  <h2 data-r>If the model holds, by year 5:</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 60px;margin-top:40px;flex:1">
+    <div data-r style="border-top:1px solid var(--line);padding-top:22px"><div class="big" style="font-size:100px" data-count="130000" data-sep="1">130,000</div><p class="lead" style="font-size:22px;margin-top:10px">hectares farmed regeneratively, and measured.</p></div>
+    <div data-r style="border-top:1px solid var(--line);padding-top:22px"><div class="big" style="font-size:100px">€<span data-count="19.5" data-dec="1">19.5</span>M</div><p class="lead" style="font-size:22px;margin-top:10px">in subsidy reaching farmers every year.</p></div>
+    <div data-r style="border-top:1px solid var(--line);padding-top:22px"><div class="big" style="font-size:100px">≈<span data-count="1.3" data-dec="1">1.3</span>M</div><p class="lead" style="font-size:22px;margin-top:10px">trees planted on farms, at about 100 per hectare on a tenth of the land.</p></div>
+    <div data-r style="border-top:1px solid var(--line);padding-top:22px"><div class="big" style="font-size:100px" data-count="8800" data-sep="1">8,800</div><p class="lead" style="font-size:22px;margin-top:10px">soil nodes reporting every 30 minutes: a continuous record of soil recovering.</p></div>
+  </div>
+  <div class="card em" data-r style="padding:20px 30px;margin-top:18px"><p style="font:700 27px/1.25 var(--head);letter-spacing:-.03em">And for each farmer: about €23,000 more over ten years on a typical Spanish farm, £75,000 on an English one.</p></div>
+</section>
+
+<!-- ================= 15. VISION ================= -->
+<section class="slide" data-title="Layer 3: the future">
+  <div class="eyebrow" data-r>Layer 3 · Later</div>
+  <h2 data-r>From a soil probe to the farm's <em>whole picture</em>.</h2>
+  <p class="lead" data-r>Once thousands of fields report every half hour, the same hardware and data can do more for bigger farms. None of this is in our numbers, and the plan does not depend on it.</p>
+  <div class="row" style="margin-top:44px;gap:20px">
+    <div class="card grow1" data-r style="padding:34px 34px 40px"><h3 style="font-size:34px">A dashboard per farm</h3><p style="font-size:20.5px;color:var(--fg2);margin-top:14px;line-height:1.45">Every field's water, soil and subsidy status in one place, in the farmer's language.</p></div>
+    <div class="card grow1" data-r style="padding:34px 34px 40px"><h3 style="font-size:34px">Decisions, not just data</h3><p style="font-size:20.5px;color:var(--fg2);margin-top:14px;line-height:1.45">When to irrigate, when to sow cover crops, which field needs attention this week.</p></div>
+    <div class="card grow1" data-r style="padding:34px 34px 40px"><h3 style="font-size:34px">More automation</h3><p style="font-size:20.5px;color:var(--fg2);margin-top:14px;line-height:1.45">Nodes that control valves and gates, and an assistant that answers from the farm's own history.</p></div>
+  </div>
+  <div data-r style="margin-top:auto;position:relative;padding-top:26px">
+    <div style="position:absolute;left:0;right:0;top:36px;height:3px;background:var(--line)"></div>
+    <div style="position:absolute;left:0;width:20%;top:36px;height:3px;background:var(--em)"></div>
+    <div class="row" style="gap:0;position:relative" id="road"></div>
+  </div>
+</section>
+
+<!-- ================= 16. ASK ================= -->
+<section class="slide dark" data-title="The ask">
+  <div class="eyebrow" data-r>What we are asking for</div>
+  <h1 data-r style="font-size:76px">Ten pilot farms<br>and <em>€31,000</em>.</h1>
+  <p class="lead" data-r style="max-width:1400px;font-size:22px;margin-top:16px">That runs the whole service on ten real farms for twelve months: the technology built, a real agronomist on every plan, the screening rules reviewed by an academic, and every cost measured instead of assumed.</p>
+  <div class="row" style="margin-top:22px;gap:24px;flex:1">
+    <div class="card" data-r style="width:620px;padding:26px 30px">
+      <span class="cap">Where the €30,652 goes</span>
+      <div id="budget" style="margin-top:10px"></div>
+      <p class="src" style="margin-top:10px">Founders are unpaid in the pilot. A €500-a-month stipend each would add €12,000, which is why we say €30–40k.</p>
+    </div>
+    <div class="card grow1" data-r style="padding:26px 30px">
+      <span class="pill em">What each pilot farm gets, free</span>
+      <ul class="clean" style="margin-top:12px">
+        <li>Soil sampling and two lab tests</li>
+        <li>A ten-year plan signed off by an agronomist</li>
+        <li>The subsidy application, prepared and filed</li>
+        <li>Four soil nodes and a hub, installed</li>
+      </ul>
+      <p class="src" style="margin-top:8px">We charge only the success fee, and only if the subsidy is paid. Everything a farmer pays Sylva stays under 20% of their subsidy.</p>
+    </div>
+    <div class="card grow1" data-r style="padding:26px 30px">
+      <span class="pill">What the pilot proves</span>
+      <ul class="clean" style="margin-top:12px">
+        <li>The screening rules hold on real farms</li>
+        <li>What a plan and an application really cost</li>
+        <li>That the subsidies are actually won</li>
+        <li>That the node survives a full season</li>
+      </ul>
+      <p class="src" style="margin-top:8px">After the pilot: about €92k more to scale to 130 farms and reach break-even in year 3.</p>
+    </div>
+  </div>
+  <p data-r style="margin-top:18px;font-size:22px;color:var(--fg2)">Do you farm, fund, or know someone who does? <a id="contact" href="https://www.linkedin.com/in/aarrush-gupta-1274b02a8" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:none;border-bottom:1px solid var(--acc);padding:0 2px">linkedin.com/in/aarrush-gupta-1274b02a8</a></p>
+</section>
+
+<div id="tip" role="tooltip"></div>
+</main>
+
+<div class="nav" id="nav"><span id="navTitle" hidden></span><span class="hint">← → move · N notes · F full screen</span>
+  <button id="prev" aria-label="Previous slide">←</button><span id="count"></span><button id="next" aria-label="Next slide">→</button></div>
+<div id="bar"></div>
+<div id="notes" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   DATA: copied from Sylva_Financial_Model_v2.xlsx (recalculated).
+   Change the spreadsheet first, then mirror the numbers here.
+   ============================================================ */
+const C = {em:'#0B8F63', amber:'#C98A1B', blue:'#2F6FB5', clay:'#C9532E', ink:'#0C1A14'};
+// Typical farm per region ("Model" + "Farmer view" sheets). yrs = years the subsidy is paid
+const REG = {
+  es:{name:'Spain',  cur:'€',  ha:50,  subHa:111.06, fee:.15, plan:800,  nodes:4,  nodePrice:66,      hub:43.12,  mon:24, margin:300, regen:60,  tree:1800, grant:.5, dataPay:30, yrs:10},
+  uk:{name:'England',cur:'£',  ha:100, subHa:150, fee:.12, plan:1000, nodes:6,  nodePrice:56.4103, hub:36.8547,mon:20, margin:400, regen:70,  tree:2500, grant:.5, dataPay:26, yrs:10},
+  ca:{name:'Canada', cur:'C$', ha:324, subHa:124, fee:.10, plan:1500, nodes:10, nodePrice:103.125, hub:67.375, mon:35, margin:370, regen:90,  tree:2500, grant:.5, dataPay:47, yrs:3},
+  us:{name:'USA',    cur:'$',  ha:186, subHa:99,  fee:.10, plan:1500, nodes:8,  nodePrice:75,      hub:49,     mon:25, margin:600, regen:100, tree:2500, grant:.6, dataPay:34, yrs:5}
+};
+const CURVE = [-.10,-.08,-.05,0,.03,.08,.08,.08,.08,.08];   // crop margin change vs today
+const CAP = .20;   // most Sylva ever takes: all fees + sensors as a share of subsidy, over 10 years
+const AGRO = .10, TREE_INC = 400, TREE_YR = 6, DISC = .08, DATA_KEEP = .75, DATA_YR = 3;
+// "Rollout" sheet, EUR thousands
+const ROLL = {
+  farms:[10,130,450,1000,1800],
+  consulting:[8.33,253.58,866.19,1874.67,3305.75],
+  node:[0.96,54.63,163.98,315.68,506.82],
+  data:[0,0,33.99,158.76,393.36],
+  ebitda:[-21.4,-90.8,160.9,667.8,1582.5]
+};
+// "Hardware" sheet, USD per node
+const MFG = [
+  {label:'Pilot build', sub:'100 units',   parts:26.90, build:14.00, ship:5.72, total:46.62},
+  {label:'First run',   sub:'1,000 units', parts:15.90, build:6.90,  ship:3.77, total:26.57},
+  {label:'At volume',   sub:'10,000 units',parts:12.05, build:4.30,  ship:2.60, total:18.95}
+];
+const PRICE = 75;
+// "Pilot budget" sheet, EUR
+const BUDGET = [['Technology ready',7404],['Agronomy + expert review',7750],['Field work',7500],['Running the pilot',4000],['Contingency (15%)',3998]];
+// "Sample farm" sheet: Sylva's side of one Spanish farm, EUR
+const SF = {rec:928.95, serve:247, lab:175, visit:60, host:12, plan:800, agro:400, hw:307.12, hwCost:105.65, sign:150, subsidy:5553, grant:4500};
+
+/* ---------- farmer model: same formulas as the "Farmer view" sheet ---------- */
+function farmer(r, cut=0, enroll=0, over={}){
+  const p = {...r, ...over};
+  const sub = p.ha*p.subHa*(1-cut);
+  const hw = p.nodes*p.nodePrice + p.hub;
+  // Hard cap: everything the farmer pays Sylva over 10 years stays at or under CAP of the subsidy won.
+  // If the subsidy is cut, the success fee falls to keep under it ("Model" sheet, rows 18 and 35).
+  const totSub = sub*(p.yrs||10);
+  const fee = totSub>0 ? Math.max(0, Math.min(p.fee, (CAP*totSub - p.plan - hw - 10*p.nodes*p.mon)/totSub)) : 0;
+  const rec = sub*fee + p.nodes*p.mon;
+  const net=[], cum=[]; let run=0, npv=0, paidSylva=p.plan+hw;
+  for(let y=1;y<=10;y++){
+    const paid = y <= (p.yrs||10);   // subsidy stops after p.yrs; Sylva then charges monitoring only
+    paidSylva += paid ? rec : p.nodes*p.mon;
+    let n = (paid ? sub - rec : -p.nodes*p.mon) - p.regen*p.ha + p.margin*p.ha*CURVE[y-1];
+    if(y===1) n -= p.plan + hw + AGRO*p.ha*p.tree*(1-p.grant);
+    if(y>=TREE_YR) n += AGRO*p.ha*TREE_INC;
+    if(y>=DATA_YR) n += enroll*p.ha*p.dataPay*DATA_KEEP;
+    net.push(n); run+=n; cum.push(run); npv += n/Math.pow(1+DISC,y);
+  }
+  const ok = cum.filter(v=>v>=0).length;
+  const payback = ok===0 ? null : 11-ok;
+  const share = totSub>0 ? paidSylva/totSub : 1;
+  return {net,cum,npv,total:run,payback,sub,rec,fee,share,pass: npv>0 && payback!==null && payback<=7 && share<=CAP+1e-9};
+}
+
+/* ---------- helpers ---------- */
+const $ = (s,el=document)=>el.querySelector(s), $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function money(v,cur,compact){
+  const a=Math.abs(v), sign=v<0?'−':'';
+  let s;
+  if(compact && a>=1e6) s=(a/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M';
+  else if(compact && a>=1e3) s=(a/1e3).toFixed(a%1000?1:0).replace(/\.0$/,'')+'k';
+  else s=Math.round(a).toLocaleString('en-US');
+  return sign+cur+s;
+}
+function ticks(lo,hi,n){
+  const span=hi-lo||1, raw=span/n, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw);
+  const out=[]; for(let t=Math.floor(lo/step)*step; t<=Math.ceil(hi/step)*step+1e-9; t+=step) out.push(Math.round(t*1e6)/1e6);
+  return out;
+}
+// bar with a rounded data end, square at the baseline
+function barPath(x,w,y0,y1,r=5){
+  const h=Math.abs(y1-y0); r=Math.min(r,h,w/2);
+  const d=y1<y0?1:-1;
+  return `M${x},${y0}V${y1+d*r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1+d*r}V${y0}Z`;
+}
+const stage=$('#stage'), tipEl=$('#tip');
+function hover(el,html){
+  el.addEventListener('mousemove',e=>{
+    tipEl.innerHTML=typeof html==='function'?html():html; tipEl.style.opacity=1;
+    const r=stage.getBoundingClientRect(), s=r.width/1600;
+    let x=(e.clientX-r.left)/s+16, y=(e.clientY-r.top)/s+16;
+    if(x>1600-340) x-=360; if(y>900-140) y-=130;
+    tipEl.style.left=x+'px'; tipEl.style.top=y+'px';
+  });
+  el.addEventListener('mouseleave',()=>tipEl.style.opacity=0);
+}
+
+/* ---------- slide 4: steps ---------- */
+[['Screen','Our filtering engine checks each candidate farm against public data: size, subsidy on offer, tenure, rainfall, soil. No visit needed.','Screening engine'],
+ ['Verify','On farms that pass, we take soil cores and the farm\'s records, then run the ten-year cash-flow model on real inputs.','Field technician + model'],
+ ['Plan','An agronomist turns the numbers into a field-by-field transition plan.','Partner agronomist'],
+ ['Fund','We prepare and file the subsidy application. We are paid only when the farmer is.','Sylva'],
+ ['Prove','Soil nodes and a yearly lab test record the soil changing, which keeps the subsidy and opens new income.','Soil node + lab']
+].forEach(([t,d,w],i)=>{
+  const el=document.createElement('div'); el.className='step'; el.setAttribute('data-r','');
+  el.innerHTML=`<div class="n">${i+1}</div><h3>${t}</h3><p>${d}</p><span class="who">${w}</span>`;
+  $('#steps').appendChild(el);
+});
+
+/* ---------- slide 5: heat map + verdict table ---------- */
+(function(){
+  const svg=$('#heat'), W=800,H=510,m={l:96,r:16,t:14,b:124};
+  const rates=[50,70,90,110,130,150,170,190,210,230], sizes=[200,150,100,75,50,30,20];
+  const cw=(W-m.l-m.r)/rates.length, ch=(H-m.t-m.b)/sizes.length;
+  const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+  const NEU='#DDE4DE', POS='#16A574', POS2='#064E3B', NEG='#C9532E', VMAX=900, VMIN=-150;
+  const col=v=> v>=0 ? (v/VMAX<.55 ? mix(NEU,POS,Math.min(1,v/VMAX/.55)) : mix(POS,POS2,Math.min(1,(v/VMAX-.55)/.45))) : mix(NEU,NEG,Math.min(1,v/VMIN));
+  const val=(ha,rate)=>farmer(REG.es,0,0,{ha,subHa:rate,nodes:Math.min(10,Math.round(2+ha/25))}).npv/ha;
+  sizes.forEach((ha,j)=>rates.forEach((rate,i)=>{
+    const v=val(ha,rate);
+    const c=S('rect',{x:m.l+i*cw+1.5,y:m.t+j*ch+1.5,width:cw-3,height:ch-3,rx:6,fill:col(v),class:'fade',style:`--i:${(i+j)*.6}`},svg);
+    hover(c,`<b>${ha} ha at €${rate}/ha</b><br>Farmer gain over 10 years: <span class="n">${money(v,'€')}/ha</span><br>Whole farm: <span class="n">${money(v*ha,'€')}</span>`);
+  }));
+  // break-even boundary: step line between losing and gaining cells
+  let d='';
+  sizes.forEach((ha,j)=>{const i=rates.findIndex(r=>val(ha,r)>=0); const x=m.l+i*cw, y=m.t+j*ch; d+=(j?'L':'M')+x+','+y+'L'+x+','+(y+ch)});
+  S('path',{d,fill:'none',stroke:C.ink,'stroke-width':2.5,'stroke-dasharray':'6 5'},svg);
+  const bx=m.l+rates.findIndex(r=>val(20,r)>=0)*cw, by=m.t+ch*6.5+5;
+  S('text',{x:bx-10,y:by,'text-anchor':'end',class:'lab halo'},svg,'← loses');
+  S('text',{x:bx+10,y:by,class:'lab halo'},svg,'gains →');
+  // example farm marker
+  const ti=rates.indexOf(110), tj=sizes.indexOf(50), tx=m.l+(ti+.5)*cw, ty=m.t+(tj+.5)*ch;
+  S('circle',{cx:tx,cy:ty,r:9,fill:'#fff',stroke:C.ink,'stroke-width':2.5},svg);
+  S('path',{d:`M${tx+9},${ty-7}L${tx+52},${ty-44}`,stroke:C.ink,'stroke-width':1.4},svg);
+  S('text',{x:tx+58,y:ty-46,class:'lab halo'},svg,'our example farm');
+  sizes.forEach((ha,j)=>S('text',{x:m.l-12,y:m.t+(j+.5)*ch+5,'text-anchor':'end',class:'ax'},svg,ha+' ha'));
+  rates.forEach((r,i)=>S('text',{x:m.l+(i+.5)*cw,y:H-m.b+22,'text-anchor':'middle',class:'ax'},svg,'€'+r));
+  S('text',{x:m.l+(W-m.l-m.r)/2,y:H-m.b+46,'text-anchor':'middle',class:'ax'},svg,'Subsidy per hectare per year (Spain pays €41–271 in 2026)');
+  // legend scale
+  const lx=m.l+70, ly=H-26, lw=320;
+  for(let k=0;k<64;k++){const v=VMIN+(VMAX-VMIN)*k/63; S('rect',{x:lx+k*lw/64,y:ly,width:lw/64+.5,height:12,fill:col(v)},svg)}
+  const zx=lx+lw*(-VMIN)/(VMAX-VMIN);
+  S('text',{x:lx-10,y:ly+11,'text-anchor':'end',class:'ax'},svg,'−€150');
+  S('line',{x1:zx,x2:zx,y1:ly-5,y2:ly+12,stroke:C.ink,'stroke-width':1.5},svg);
+  S('text',{x:zx,y:ly-10,'text-anchor':'middle',class:'ax'},svg,'break-even');
+  S('text',{x:lx+lw+10,y:ly+11,class:'ax'},svg,'+€900 per hectare');
+  // verdict table
+  const tb=$('#verdict tbody');
+  [['es','Spain, 50 ha'],['uk','England, 100 ha'],['ca','Canada, 324 ha'],['us','USA, 186 ha']].forEach(([k,label])=>{
+    const r=REG[k], f=farmer(r);
+    tb.insertAdjacentHTML('beforeend',`<tr><td>${label}</td><td>${money(f.total,r.cur)}</td><td>${f.payback?'Year '+f.payback:'Never'}</td><td style="font:600 15px var(--body);color:${f.pass?'#06704D':'#B5451F'}">${f.pass?'✓ Passes':'✕ Not yet'}</td></tr>`);
+  });
+})();
+
+/* ---------- slide 6: screening checks on the example farm ---------- */
+(function(){
+  const f=farmer(REG.es);
+  const desk=[
+    ['Regenerative scheme in the region','required','CAP eco-scheme'],
+    ['Farm size','30 ha or more','50 ha'],
+    ['Subsidy on offer','€90/ha or more','€111/ha'],
+    ['Secure land tenure','10 years or more','owner'],
+    ['Rainfall <i>DRAFT</i>','350 mm or more','550 mm'],
+    ['Soil organic matter <i>DRAFT</i>','below 2%','1.2%'],
+    ['Slope <i>DRAFT</i>','below 15%','8%']
+  ];
+  const fin=[
+    ['Farmer gains over ten years (NPV)','above €0',money(f.npv,'€')],
+    ['Pays back','within 7 years','year '+f.payback],
+    ['Everything paid to Sylva, share of subsidy','20% at most',(f.share*100).toFixed(1)+'%']
+  ];
+  const row=([a,b,c])=>`<div class="chk" data-r><span>${a}</span><span>${b}</span><span>${c}</span><span class="ok">✓ Pass</span></div>`;
+  $('#chkDesk').innerHTML=desk.map(row).join('');
+  $('#chkFin').innerHTML=fin.map(row).join('');
+})();
+
+/* ---------- slide 7: one farm, ten years, step by step ---------- */
+const sim=(function(){
+  const f=farmer(REG.es), n=f.net;
+  // Each step: when, title, text, money lines, years revealed, and what moved: [farmer, Sylva revenue, Sylva cost, public money]
+  const steps=[
+    {when:'Before any visit',t:'Desk screening',x:'The engine checks the farm against public data: size, subsidy on offer, tenure, rainfall, soil, slope. All seven checks pass.',
+      m:['Farmer pays nothing','Sylva spends about €150 to find and sign the farm'],y:0,d:[0,0,SF.sign,0]},
+    {when:'Month 1',t:'Visit and soil samples',x:'A technician takes five soil cores and collects three years of records: crops, yields, costs.',
+      m:['Sylva pays €175 for the lab and €60 for the visit'],y:0,d:[0,0,SF.lab+SF.visit,0]},
+    {when:'Month 1',t:'The ten-year model',x:`With real inputs the model says the farmer gains ${money(f.total,'€')} over ten years and is back in profit by year ${f.payback}. The farm passes the financial screen.`,
+      m:['No money moves'],y:0,d:[0,0,0,0]},
+    {when:'Month 2',t:'The agronomist\'s plan',x:'Carob trees and native hedgerows on the 5 steepest hectares. A living cover kept all year between the olive rows on the other 45, and no more tillage. Field by field, season by season.',
+      m:['Farmer pays the €800 plan fee','Sylva pays the agronomist €400'],y:0,d:[-SF.plan,SF.plan,SF.agro,0]},
+    {when:'Month 3',t:'Subsidy and grant applications',x:'Sylva files for the eco-scheme for cover crops in sloped tree crops (€111 a hectare on average, €5,553 a year) and for a capital grant covering half of the €9,000 tree planting.',
+      m:['No money moves until approval'],y:0,d:[0,0,0,0]},
+    {when:'Year 1',t:'Plant, install, start',x:'Carob and hedgerows go in, four soil nodes and a hub are installed, the cover is sown between the olive rows. The harvest dips 10% while the cover competes for water. This is the hardest year.',
+      m:['Public money in: €10,053','Farmer pays €4,500 for trees after the grant, €307 for nodes, €929 to Sylva',`Farmer ends the year ${money(-n[0],'€')} down`],y:1,
+      d:[n[0]+SF.plan,SF.hw+SF.rec,SF.hwCost+SF.host,SF.subsidy+SF.grant]},
+    {when:'Years 2–3',t:'The transition',x:'The harvest is still 8%, then 5%, below normal, but the subsidy more than covers it. The nodes should show the soil holding water longer after rain.',
+      m:['Public money in: €11,106',`Farmer: +${money(n[1],'€')}, then +${money(n[2],'€')}`,'Sylva earns €929 a year'],y:3,
+      d:[n[1]+n[2],2*SF.rec,2*SF.serve,2*SF.subsidy]},
+    {when:'Years 4–5',t:'Recovered',x:'The harvest is back to normal, then slightly above. The yearly lab tests should show organic matter rising.',
+      m:[`Farmer: +${money(n[3],'€')}, then +${money(n[4],'€')}`,`Still ${money(-f.cum[4],'€')} short of break-even`],y:5,
+      d:[n[3]+n[4],2*SF.rec,2*SF.serve,2*SF.subsidy]},
+    {when:'Year 6',t:'The trees start paying',x:'The carob trees give their first crop, about €2,000 a year. The farmer has now earned back everything spent.',
+      m:[`Farmer: +${money(n[5],'€')} this year`,`Running total turns positive: +${money(f.cum[5],'€')}`],y:6,
+      d:[n[5],SF.rec,SF.serve,SF.subsidy]},
+    {when:'Year 10',t:'The whole transaction',x:'Ten years, one farm. With three years of soil evidence the farm could also sell soil data for about €450 a year. That is not counted here.',
+      m:[`Farmer is ${money(f.total,'€')} better off`,'Sylva earned €10,397 and kept €7,271','Public money invested: €60,030'],y:10,
+      d:[n[6]+n[7]+n[8]+n[9],4*SF.rec,4*SF.serve,4*SF.subsidy]}
+  ];
+  let at=0;
+  // chart: every mark is drawn once and revealed by year
+  const svg=$('#simChart'), W=900,H=380,m={l:84,r:86,t:16,b:38};
+  const tk=ticks(Math.min(...f.cum,...n),Math.max(...f.cum),6), lo=tk[0], hi=tk[tk.length-1];
+  const bw=(W-m.l-m.r)/10, x=i=>m.l+(i+.5)*bw, y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  tk.forEach(t=>{S('line',{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),class:t===0?'zero':'grid'},svg);S('text',{x:m.l-12,y:y(t)+5,'text-anchor':'end',class:'ax'},svg,money(t,'€',true))});
+  n.forEach((v,i)=>{
+    S('text',{x:x(i),y:H-m.b+24,'text-anchor':'middle',class:'ax'},svg,'Yr '+(i+1));
+    const neg=v<0, base=y(0)+(neg?1:-1);
+    S('path',{d:barPath(x(i)-17,34,base,y(v)),fill:neg?C.clay:C.em,class:'sy','data-y':i+1},svg);
+    if(i) S('line',{x1:x(i-1),y1:y(f.cum[i-1]),x2:x(i),y2:y(f.cum[i]),stroke:C.ink,'stroke-width':2.5,'stroke-linecap':'round',class:'sy','data-y':i+1},svg);
+    S('circle',{cx:x(i),cy:y(f.cum[i]),r:4.5,fill:C.ink,stroke:'#F3F6F1','stroke-width':2,class:'sy','data-y':i+1},svg);
+    const hit=S('rect',{x:x(i)-bw/2,y:m.t,width:bw,height:H-m.t-m.b,fill:'transparent'},svg);
+    hover(hit,()=>i+1<=steps[at].y?`<b>Year ${i+1}</b><br>${neg?'Shortfall':'Extra cash'}: <span class="n">${money(v,'€')}</span><br>Running total: <span class="n">${money(f.cum[i],'€')}</span>`:`<b>Year ${i+1}</b><br>Not reached yet`);
+  });
+  S('text',{x:x(9)+12,y:y(f.cum[9])+5,class:'val sy','data-y':10},svg,money(f.total,'€',true));
+  const dots=$('#simDots');
+  steps.forEach((s,i)=>{const b=document.createElement('button'); b.className='dot'; b.textContent=i+1; b.setAttribute('aria-label','Step '+(i+1)+': '+s.t); b.onclick=()=>set(i); dots.appendChild(b)});
+  const lab=document.createElement('span'); lab.className='src'; lab.style.marginLeft='14px'; dots.appendChild(lab);
+  function set(i){
+    at=Math.max(0,Math.min(steps.length-1,i)); const s=steps[at];
+    $('#simWhen').textContent=s.when; $('#simTitle').textContent=s.t; $('#simText').textContent=s.x;
+    $('#simMoney').innerHTML=s.m.map(t=>`<li>${t}</li>`).join('');
+    $$('.sy',svg).forEach(e=>e.classList.toggle('on',+e.dataset.y<=s.y));
+    $$('.dot',dots).forEach((b,k)=>{b.classList.toggle('on',k===at); b.classList.toggle('done',k<at)});
+    lab.textContent='Step '+(at+1)+' of '+steps.length;
+    const tot=[0,0,0,0]; for(let k=0;k<=at;k++) steps[k].d.forEach((v,j)=>tot[j]+=v);
+    const tF=$('#tF'); tF.textContent=(tot[0]>0?'+':'')+money(tot[0],'€'); tF.style.color=tot[0]<0?'#B5451F':tot[0]>0?'#06704D':'inherit';
+    $('#tS').textContent=money(tot[1],'€'); $('#tS2').textContent=tot[1]-tot[2]>=0?'keeps '+money(tot[1]-tot[2],'€')+' after costs':'and spent '+money(tot[2],'€')+' so far';
+    $('#tP').textContent=money(tot[3],'€');
+    $('#simPrev').disabled=at===0; $('#simNext').disabled=at===steps.length-1;
+  }
+  $('#simPrev').onclick=()=>set(at-1); $('#simNext').onclick=()=>set(at+1);
+  set(0);
+  return {get step(){return at}, max:steps.length-1, set};
+})();
+
+/* ---------- slide 8: interactive farmer chart ---------- */
+const state={reg:'es',cut:0,enroll:false};
+function drawFarmer(){
+  const r=REG[state.reg], f=farmer(r,state.cut,state.enroll?.4:0);
+  const svg=$('#farmChart'); svg.innerHTML='';
+  const W=940,H=440,m={l:92,r:96,t:22,b:42};
+  let lo=Math.min(0,...f.net,...f.cum), hi=Math.max(0,...f.net,...f.cum);
+  const tk=ticks(lo,hi,6); lo=tk[0]; hi=tk[tk.length-1];
+  const bw=(W-m.l-m.r)/10, x=i=>m.l+(i+.5)*bw, y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  tk.forEach(t=>{S('line',{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),class:t===0?'zero':'grid'},svg);S('text',{x:m.l-12,y:y(t)+5,'text-anchor':'end',class:'ax'},svg,money(t,r.cur,true))});
+  f.net.forEach((v,i)=>{
+    S('text',{x:x(i),y:H-m.b+24,'text-anchor':'middle',class:'ax'},svg,'Yr '+(i+1));
+    const neg=v<0, top=y(v), base=y(0)+(neg?1:-1);
+    S('path',{d:barPath(x(i)-17,34,base,Math.abs(top-base)<2?base+(neg?2:-2):top),fill:neg?C.clay:C.em,class:'grow'+(neg?' neg':''),style:`--i:${i}`},svg);
+    const hit=S('rect',{x:x(i)-bw/2,y:m.t,width:bw,height:H-m.t-m.b,fill:'transparent'},svg);
+    hover(hit,`<b>Year ${i+1}</b><br>${neg?'Shortfall':'Extra cash'}: <span class="n">${money(v,r.cur)}</span><br>Running total: <span class="n">${money(f.cum[i],r.cur)}</span>`);
+  });
+  const pts=f.cum.map((v,i)=>[x(i),y(v)]);
+  S('path',{d:'M'+pts.map(p=>p.join(',')).join('L'),fill:'none',stroke:C.ink,'stroke-width':2.5,'stroke-linejoin':'round',class:'draw',pathLength:1},svg);
+  pts.forEach((p,i)=>S('circle',{cx:p[0],cy:p[1],r:4.5,fill:C.ink,stroke:'#F3F6F1','stroke-width':2,class:'fade',style:`--i:${i*2}`},svg));
+  S('text',{x:pts[9][0]+12,y:pts[9][1]+5,class:'val'},svg,money(f.total,r.cur,true));
+  S('text',{x:x(0),y:y(f.net[0])+20,'text-anchor':'middle',class:'lab'},svg,money(f.net[0],r.cur));
+  $('#k1').textContent=money(-f.net[0],r.cur);
+  $('#k2').textContent=f.payback?'Year '+f.payback:'Not in 10 years';
+  $('#k3').textContent=money(f.total,r.cur);
+  $('#k3s').textContent='net present value '+money(f.npv,r.cur);
+  const k4=$('#k4'); k4.textContent=f.pass?'✓ Passes':'✕ Does not pass'; k4.style.color=f.pass?'#06704D':'#B5451F';
+  $('#k4s').textContent='Sylva takes '+(f.share*100).toFixed(1)+'% of the subsidy (cap 20%)';
+}
+Object.entries(REG).forEach(([k,r])=>{
+  const b=document.createElement('button'); b.textContent=r.name; b.setAttribute('aria-pressed',k===state.reg);
+  b.onclick=()=>{state.reg=k; $$('#regTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b)); drawFarmer()};
+  $('#regTabs').appendChild(b);
+});
+$('#cut').oninput=e=>{state.cut=e.target.value/100; $('#cutOut').textContent=e.target.value+'%'; drawFarmer()};
+$('#enroll').onchange=e=>{state.enroll=e.target.checked; drawFarmer()};
+drawFarmer();
+
+/* ---------- slide 11: manufacturing cost ---------- */
+(function(){
+  const svg=$('#mfg'), W=600,H=450,m={l:56,r:20,t:36,b:62}, hi=80;
+  const y=v=>m.t+(hi-v)/hi*(H-m.t-m.b), bw=112, gap=(W-m.l-m.r)/3, x=i=>m.l+gap*(i+.5)-bw/2;
+  [0,20,40,60,80].forEach(t=>{S('line',{x1:m.l,x2:W-m.r,y1:y(t),y2:y(t),class:t===0?'zero':'grid'},svg);S('text',{x:m.l-10,y:y(t)+5,'text-anchor':'end',class:'ax'},svg,'$'+t)});
+  S('line',{x1:m.l,x2:W-m.r,y1:y(PRICE),y2:y(PRICE),stroke:C.ink,'stroke-width':1.8,'stroke-dasharray':'6 5'},svg);
+  S('text',{x:W-m.r,y:y(PRICE)-9,'text-anchor':'end',class:'val',style:'font-size:14.5px'},svg,'$75 price');
+  MFG.forEach((b,i)=>{
+    let base=0;
+    [['parts',C.em,'Components'],['build',C.amber,'Assembly + enclosure'],['ship',C.blue,'Packaging, freight, reserve']].forEach(([k,c,name],s)=>{
+      const y0=y(base)-(s?2:0), y1=y(base+b[k]);
+      const p=S('path',{d:s===2?barPath(x(i),bw,y0,y1):`M${x(i)},${y0}V${y1}H${x(i)+bw}V${y0}Z`,fill:c,class:'grow',style:`--i:${i*2+s}`},svg);
+      hover(p,`<b>${b.label} · ${b.sub}</b><br>${name}: <span class="n">$${b[k].toFixed(2)}</span><br>Total landed: <span class="n">$${b.total.toFixed(2)}</span>`);
+      base+=b[k];
+    });
+    S('text',{x:x(i)+bw/2,y:y(b.total)-10,'text-anchor':'middle',class:'val fade',style:`--i:${i*2+4};font-size:19px`},svg,'$'+Math.round(b.total));
+    S('text',{x:x(i)+bw/2,y:y(PRICE)+24,'text-anchor':'middle',class:'lab fade',style:`--i:${i*2+5}`},svg,Math.round((PRICE-b.total)/PRICE*100)+'% margin');
+    S('text',{x:x(i)+bw/2,y:H-m.b+24,'text-anchor':'middle',class:'lab',style:'fill:#0C1A14;font-weight:600'},svg,b.label);
+    S('text',{x:x(i)+bw/2,y:H-m.b+44,'text-anchor':'middle',class:'ax'},svg,b.sub);
+  });
+})();
+
+/* ---------- slide 13: revenue + EBITDA ---------- */
+(function(){
+  const W=900, m={l:76,r:176}, bw=86, gap=(W-m.l-m.r)/5, x=i=>m.l+gap*(i+.5)-bw/2;
+  const eur=k=>Math.abs(k)>=1000?'€'+(k/1000).toFixed(2)+'M':'€'+Math.round(k)+'k';
+  let svg=$('#rev'), H=330, t=30, b=48, hi=5000;
+  let y=v=>t+(hi-v)/hi*(H-t-b);
+  [0,2000,4000].forEach(v=>{S('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),class:v===0?'zero':'grid'},svg);S('text',{x:m.l-12,y:y(v)+5,'text-anchor':'end',class:'ax'},svg,v?'€'+v/1000+'M':'0')});
+  const series=[['consulting',C.em,'Consulting'],['node',C.amber,'Node + monitoring'],['data',C.blue,'Soil data']];
+  ROLL.farms.forEach((farms,i)=>{
+    let base=0; const tot=ROLL.consulting[i]+ROLL.node[i]+ROLL.data[i];
+    const live=series.filter(([k])=>ROLL[k][i]>0);
+    live.forEach(([k,c,name],s)=>{
+      const v=ROLL[k][i], y0=y(base)-(s?2:0), y1=Math.min(y(base+v),y0-1.5), last=s===live.length-1;
+      const p=S('path',{d:last?barPath(x(i),bw,y0,y1):`M${x(i)},${y0}V${y1}H${x(i)+bw}V${y0}Z`,fill:c,class:'grow',style:`--i:${i*2+s}`},svg);
+      hover(p,`<b>Year ${i+1} · ${farms.toLocaleString('en-US')} farms</b><br>${name}: <span class="n">${eur(v)}</span><br>Total revenue: <span class="n">${eur(tot)}</span>`);
+      if(i===4) S('text',{x:x(i)+bw+12,y:(y0+y1)/2+5,class:'lab fade',style:'--i:12'},svg,name);
+      base+=v;
+    });
+    S('text',{x:x(i)+bw/2,y:y(tot)-9,'text-anchor':'middle',class:'val fade',style:`--i:${i*2+3}`},svg,eur(tot));
+    S('text',{x:x(i)+bw/2,y:H-b+22,'text-anchor':'middle',class:'lab',style:'fill:#0C1A14;font-weight:600'},svg,'Year '+(i+1));
+    S('text',{x:x(i)+bw/2,y:H-b+41,'text-anchor':'middle',class:'ax'},svg,farms.toLocaleString('en-US')+' farms');
+  });
+  svg=$('#ebitda'); H=190; t=26; b=24; const lo=-400; hi=1900;
+  y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
+  [0,1000].forEach(v=>{S('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),class:v===0?'zero':'grid'},svg);S('text',{x:m.l-12,y:y(v)+5,'text-anchor':'end',class:'ax'},svg,v?'€'+v/1000+'M':'0')});
+  ROLL.ebitda.forEach((v,i)=>{
+    const neg=v<0, base=y(0)+(neg?1:-1), end=Math.abs(y(v)-base)<3?base+(neg?3:-3):y(v);
+    const p=S('path',{d:barPath(x(i),bw,base,end),fill:neg?C.clay:C.em,class:'grow'+(neg?' neg':''),style:`--i:${i+3}`},svg);
+    hover(p,`<b>Year ${i+1}</b><br>Operating ${neg?'loss':'profit'}: <span class="n">${(neg?'−':'')+eur(Math.abs(v))}</span>`);
+    S('text',{x:x(i)+bw/2,y:neg?end+17:end-8,'text-anchor':'middle',class:'val fade',style:`--i:${i+6}`},svg,(neg?'−':'+')+eur(Math.abs(v)));
+  });
+})();
+
+/* ---------- slide 15: roadmap ---------- */
+[['Now','the screening engine',1],['Pilot','10 farms in Spain',0],['Layer 1','consulting, Spain + England',0],['Layer 2','node at volume, soil data sold',0],['Layer 3','farm intelligence',0]]
+.forEach(([a,b,on])=>$('#road').insertAdjacentHTML('beforeend',`<div style="flex:1"><i style="display:block;width:22px;height:22px;border-radius:50%;background:${on?'var(--em)':'var(--bg)'};border:3px solid ${on?'var(--em)':'var(--fg3)'}"></i><b style="display:block;margin-top:12px;font:700 22px var(--head);letter-spacing:-.02em">${a}</b><span class="src">${b}</span></div>`));
+
+/* ---------- slide 16: pilot budget ---------- */
+(function(){
+  const max=Math.max(...BUDGET.map(b=>b[1]));
+  $('#budget').innerHTML=BUDGET.map(([n,v],i)=>`<div class="bud"><span>${n}</span><div style="width:${v/max*100}%;${i===4?'background:transparent;box-shadow:inset 0 0 0 2px var(--em)':''}"></div><span>€${v.toLocaleString('en-US')}</span></div>`).join('');
+})();
+
+/* ---------- deck controller ---------- */
+const NOTES=[
+ 'One sentence: we make regenerative farming the profitable choice, we get the farmer paid to switch, and we prove the soil is improving. Say early that this is pre-product and that the ask is ten pilot farms and about €31k.',
+ 'The soil problem is known. The point to land is the gap: practices pay back after three to five years, and the farmer has to survive years one to three first.',
+ 'Money, law and buyers arrived together. Subsidy pays for the switch, the law makes measuring soil normal, and food companies need proof for their own targets.',
+ 'Screening comes first: the engine filters farms on public data before we spend a visit. Then four steps on the farms that pass. Stress that the rules are a draft and an academic will critique them in the pilot.',
+ 'This is the engine\'s core output. Every square is a farm type. Left of the dashed line the farmer loses, so we do not sign it. Hover a square for the figures. Be open that the US and Canada do not pass: their payments are short contracts of three to five years, and the plan needs a subsidy that keeps paying.',
+ 'First half of the live example. A simulated 50-hectare olive grove in Jaén runs through all ten checks. Why olives: Spain pays about €111 a hectare for cover crops in sloped tree crops, but only about €68 for dryland cereals, which fail our screen. The three marked DRAFT are agronomy guesses that need expert review; say so.',
+ 'Second half. Press the right arrow (or Next step) to walk through ten steps, from desk screening to year 10. The chart and the three totals build as you go. End on the last step: farmer +€23,633, Sylva keeps €7,271, public money €60,030.',
+ 'Now let them test it. Switch regions, drag the subsidy cut, tick the box for soil-data income. Know this before you drag: at a 30% cut the Spanish olive grove still gains about €9,600 but pays back in year 8, so it fails our own screen. Point at the 20% cap: past a 20% cut our success fee falls automatically so we never take more than a fifth of the subsidy the farmer receives. England still passes. Canada and the USA fail at any cut, because their subsidy stops after three and five years.',
+ 'The three layers. Layer 1 pays the bills from day one. Layer 2 grows on the data layer 1 creates. Layer 3 is the future and is in no number here.',
+ 'The node is the proof machine. Three upgrades over the prototype: the board is the probe, long-range radio, tougher battery. Be clear it does not measure carbon.',
+ 'Costs are estimates from list prices, not quotes. Hand-built pilot units cost $47, the first production run $27, volume $19. There is $18,500 of one-off cost before production.',
+ 'The soil record has two kinds of buyer. We modelled €30 a hectare with the farmer keeping three quarters. This income starts in year 3 because buyers need a track record.',
+ 'Break-even in year 3 on 450 farms, Spain and England only. Year 1 is the €31k pilot with founders unpaid. Reaching break-even takes about €112k in total. It is a model: farm counts and team costs are our assumptions.',
+ 'Scale of the outcome if the model holds. The tree number assumes 100 trees per hectare on a tenth of each farm.',
+ 'One slide on the future. Larger farms, dashboards, automation. Nothing in the plan depends on it. The roadmap starts with the screening engine, which is what we build first.',
+ 'The ask: ten pilot farms and about €31,000 for twelve months. Walk through the four budget blocks. Founders are unpaid; a small stipend takes it towards €40k. Replace the contact line before presenting.'
+];
+const slides=$$('.slide'), N=slides.length; let cur=0;
+slides.forEach((s,i)=>{
+  $$('[data-r]',s).forEach((e,k)=>e.style.setProperty('--d',k));
+  s.insertAdjacentHTML('beforeend',`<div class="foot"><b>Sylva</b><span>${String(i+1).padStart(2,'0')} / ${N}</span></div>`);
+});
+const simIdx=slides.findIndex(s=>s.id==='sim');
+function countUp(s){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  $$('[data-count]',s).forEach(el=>{
+    const end=+el.dataset.count, dec=+(el.dataset.dec||0), sep=el.dataset.sep, t0=performance.now(), dur=1300;
+    const f=v=>sep?Math.round(v).toLocaleString('en-US'):v.toFixed(dec);
+    (function tick(now){const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3); el.textContent=f(end*e); if(p<1) requestAnimationFrame(tick)})(t0);
+  });
+}
+function go(n){
+  n=Math.max(0,Math.min(N-1,n));
+  slides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  cur=n; tipEl.style.opacity=0;
+  $('#bar').style.width=((n+1)/N*100)+'%';
+  $('#count').textContent=(n+1)+' / '+N;
+  $('#navTitle').textContent=slides[n].dataset.title;
+  $('#notes').innerHTML='<b>Speaker notes</b>'+NOTES[n];
+  history.replaceState(null,'','#'+(n+1));
+  countUp(slides[n]);
+}
+// On the simulation slide the arrows walk through its steps before leaving the slide.
+function next(){ if(cur===simIdx && sim.step<sim.max) sim.set(sim.step+1); else { go(cur+1); if(cur===simIdx) sim.set(0); } }
+function prev(){ if(cur===simIdx && sim.step>0) sim.set(sim.step-1); else { go(cur-1); if(cur===simIdx) sim.set(sim.max); } }
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900); stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit); fit();
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,[contenteditable]')) return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){ if(e.target.matches('button')&&e.key!=='ArrowRight'&&e.key!=='PageDown') return; e.preventDefault(); next() }
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')go(0); else if(e.key==='End')go(N-1);
+  else if(e.key==='n'||e.key==='N')$('#notes').classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+let wheelLock=0;
+addEventListener('wheel',e=>{const now=Date.now(); if(now-wheelLock<650||Math.abs(e.deltaY)<20)return; wheelLock=now; e.deltaY>0?next():prev()},{passive:true});
+let tx=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return; const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50) dx<0?next():prev(); tx=null});
+$('#prev').onclick=prev; $('#next').onclick=next;
+let navT; addEventListener('mousemove',()=>{$('#nav').classList.add('show'); clearTimeout(navT); navT=setTimeout(()=>$('#nav').classList.remove('show'),2500)});
+// The address can point at a slide (#7) or at a step of the simulation (#7.6).
+const [hSlide,hStep]=location.hash.slice(1).split('.');
+go(Math.max(0,(parseInt(hSlide)||1)-1)); if(cur===simIdx && hStep) sim.set(parseInt(hStep)-1);
+</script>
+</body>
+</html>
