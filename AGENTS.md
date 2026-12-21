@@ -1,6 +1,6 @@
 # Sylva
 
-Sylva helps farms switch to regenerative farming: it works out the best-paying subsidy strategy for a farm, takes a capped share of that subsidy, and builds a soil-health data layer with a sensor node. This repo holds the product code and the venture work (assumptions, research, model, pitch).
+Sylva was a venture to help farms switch to regenerative farming: work out the best-paying subsidy strategy for a farm, take a capped share of that subsidy, and build a soil-health data layer with a sensor node. The venture stopped in December 2026 after research did not support the model; the verdict is in [venture/FINDINGS.md](venture/FINDINGS.md). This repo is now an open record: the product code, the hardware design and the venture work (assumptions, research, model, pitch).
 
 ## Where things live
 
@@ -19,7 +19,7 @@ Sylva helps farms switch to regenerative farming: it works out the best-paying s
 | `api/` | the Vercel entry point |
 | `_archive/` | finished or superseded files that current work does not read; kept, never deleted |
 
-Code folders stay at the root on purpose: imports, run commands and the deploy files (`Dockerfile`, `render.yaml`, `vercel.json`) point at them. [README.md](README.md) covers running, endpoints and deployment; the live site deploys from a different GitHub repository, so merging here does not deploy.
+Code folders stay at the root on purpose: imports, run commands and the deploy files (`Dockerfile`, `render.yaml`, `vercel.json`) point at them. [README.md](README.md) is the public overview; [RUNNING.md](RUNNING.md) covers running, endpoints and deployment; the live site deploys from a different GitHub repository, so merging here does not deploy.
 
 ## Route by task
 
