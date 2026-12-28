@@ -1,8 +1,12 @@
 # Sylva: what we would do in regenerative farming subsidy consulting
 
+Regenerative farming rebuilds the soil, and the EU already pays farmers to do it. We thought many farms were missing out on that money, and we wanted to help them get it.
+
+**We were wrong about the money.** Most of it is already claimed. On a 50 hectare farm we would have earned about 1,110 euros a year, against an estimated 1,200 euros to serve it. So we stopped in December 2026.
+
 Sylva was a student venture to help farms switch to regenerative farming. The plan had three parts: work out the best-paying subsidy strategy for a farm and take a capped share of it, give the farmer a planting and transition plan from open soil and climate data, and prove the change in the soil with a low-cost sensor node.
 
-We built working software and a hardware prototype, then tested the business model against evidence before pitching it to a first farm. The evidence did not support the model as designed, so we stopped the venture in December 2026 and published everything: the playbook, the research, the financial model, the code and the hardware design.
+We built working software and a hardware prototype, then tested the business model against evidence before pitching it to a first farm. The evidence did not support the model as designed, so we published everything: the playbook, the research, the financial model, the code and the hardware design. We did not interview any farmers, and the software and the sensor are still prototypes (see [How far to trust this](#how-far-to-trust-this)).
 
 This repository is for anyone considering a similar business, and for anyone who wants to reuse the parts.
 
