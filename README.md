@@ -10,6 +10,15 @@ We built working software and a hardware prototype, then tested the business mod
 
 This repository is for anyone considering a similar business, and for anyone who wants to reuse the parts.
 
+## Sylva-wild: borrowing nature's designs
+
+Nature gets a lot done with very little waste, and engineers can learn from that (it's called biomimicry). Sylva-wild was our idea for a fair swap: companies donate to nature reserves to help protect them, and in return they get the research they need to design their own tools the way nature would.
+
+- **Built:** a company describes its problem, and Sylva-wild searches 99,309 research records for how nature solves it. Where it can, it links to a group that protects that habitat, so the company can donate.
+- **Not built:** working with the reserves directly. That was still a plan when we stopped.
+
+How to run it: [RUNNING.md](RUNNING.md#sylva-wild).
+
 ## What is here
 
 | Part | What it is | Where |
@@ -17,7 +26,7 @@ This repository is for anyone considering a similar business, and for anyone who
 | Subsidy consulting playbook | Eleven assumptions the business depends on, the evidence for each, a financial model, a pilot proposal and a farmer interview script | [venture/](venture/FINDINGS.md) |
 | Data and software | An API that profiles a farm from open data (soil, terrain, vegetation, biodiversity), ranks suitable tree and crop species, and writes a phased transition plan; a React site on top | `app/`, `frontend/`, `data/` |
 | Hardware | An ESP32 soil node (moisture, temperature, optional conductivity) that stores readings offline and uploads them when it has a connection; about $25 to $45 in parts | [hardware/esp32/](hardware/esp32/README.md) |
-| Open nature data | A library, an industry map and a 99,309-record catalogue of research on learning from nature, with search | `data/nature/`, [RUNNING.md](RUNNING.md) |
+| Sylva-wild and its open data | The search above, plus the library, industry map and 99,309-record catalogue behind it | `app/services/wild/`, `data/nature/`, [RUNNING.md](RUNNING.md#sylva-wild) |
 
 ## What we found
 
