@@ -1,23 +1,36 @@
-# Sylva: what we would do in regenerative farming subsidy consulting
+# Sylva
 
-Regenerative farming rebuilds the soil, and the EU already pays farmers to do it. We thought many farms were missing out on that money, and we wanted to help them get it.
+**Helping farms switch to regenerative farming, and helping companies learn from how nature solves problems.**
 
-**We were wrong about the money.** Most of it is already claimed. On a 50 hectare farm we would have earned about 1,110 euros a year, against an estimated 1,200 euros to serve it. So we stopped in December 2026.
+Regenerative farming, conservation, AI search · Co-founded by Aarrush Gupta and Aditya Sharma · June 2026 to now
 
-Sylva was a student venture to help farms switch to regenerative farming. The plan had three parts: work out the best-paying subsidy strategy for a farm and take a capped share of it, give the farmer a planting and transition plan from open soil and climate data, and prove the change in the soil with a low-cost sensor node.
+## The idea
 
-We built working software and a hardware prototype, then tested the business model against evidence before pitching it to a first farm. The evidence did not support the model as designed, so we published everything: the playbook, the research, the financial model, the code and the hardware design. We did not interview any farmers, and the software and the sensor are still prototypes (see [How far to trust this](#how-far-to-trust-this)).
+Regenerative farming rebuilds the soil instead of wearing it out. Switching to it is hard for a farmer. Which trees and crops suit this land? What gets planted first? Who pays for it? And how do you know the soil is getting better?
 
-This repository is for anyone considering a similar business, and for anyone who wants to reuse the parts.
+We started Sylva to help with all four: a planting plan for the farm, help with the EU money that pays farmers to switch, and a cheap sensor that measures the soil.
 
-## Sylva-wild: borrowing nature's designs
+There's a second side to it, called **Sylva-wild**. Nature gets a lot done with very little waste, and engineers can learn from that (it's called biomimicry). A company describes its problem, and Sylva-wild searches research on how nature solves it. In return, the company can donate to a group that protects the habitat the answer came from.
 
-Nature gets a lot done with very little waste, and engineers can learn from that (it's called biomimicry). Sylva-wild was our idea for a fair swap: companies donate to nature reserves to help protect them, and in return they get the research they need to design their own tools the way nature would.
+## What we did
 
-- **Built:** a company describes its problem, and Sylva-wild searches 99,309 research records for how nature solves it. Where it can, it links to a group that protects that habitat, so the company can donate.
-- **Not built:** working with the reserves directly. That was still a plan when we stopped.
+- Created an agroforestry database of 611 species, and a tool that uses it to draft a farm's planting plan from its coordinates
+- Built an AI search of 99,309 research records that shows companies how nature solves their problem
+- Wrote the regenerative farming plan and worked out whether subsidy consulting could pay for it
+- Designed a low-cost solar soil sensor, now being built
 
-How to run it: [RUNNING.md](RUNNING.md#sylva-wild).
+Aarrush made the species database, the nature search and the business research. Aditya made the first soil sensor. We built the farm planner and the website together.
+
+## Where it stands
+
+| Part | Status |
+|---|---|
+| Planting plans | **Working prototype.** Runs on your own computer |
+| Sylva-wild | **Working prototype.** Runs on your own computer. We have no deal with any nature reserve |
+| Subsidy consulting | **Stopped in December 2026.** A 50 hectare farm would have paid us about 1,110 euros a year and cost about 1,200 euros to serve |
+| Soil sensor | **Being built.** The first version is in this repo. The new solar one isn't here yet |
+
+We published everything, including what didn't work, for anyone who is thinking about a similar business or wants to reuse the parts.
 
 ## What is here
 
@@ -28,7 +41,7 @@ How to run it: [RUNNING.md](RUNNING.md#sylva-wild).
 | Hardware | An ESP32 soil node (moisture, temperature, optional conductivity) that stores readings offline and uploads them when it has a connection; about $25 to $45 in parts | [hardware/esp32/](hardware/esp32/README.md) |
 | Sylva-wild and its open data | The search above, plus the library, industry map and 99,309-record catalogue behind it | `app/services/wild/`, `data/nature/`, [RUNNING.md](RUNNING.md#sylva-wild) |
 
-## What we found
+## What we found about subsidy consulting
 
 Full version with sources: [venture/FINDINGS.md](venture/FINDINGS.md).
 
